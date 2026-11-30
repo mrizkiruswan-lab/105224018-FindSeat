@@ -1,0 +1,466 @@
+openapi: 3.1.0
+info:
+  title: FindSeat API
+  version: 1.0.0
+  description: >-
+    API FindSeat versi 1 untuk Venue dan kursinya. Operasi tulis mengikuti
+    otorisasi aplikasi: POST, PATCH, dan DELETE memerlukan sesi admin NextAuth.
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Server pengembangan lokal
+security: []
+tags:
+  - name: Venues
+    description: Operasi koleksi dan detail Venue
+  - name: Seats
+    description: Kursi yang berelasi dengan Venue
+paths:
+  /venues:
+    get:
+      tags:
+        - Venues
+      summary: Mendapatkan daftar Venue
+      operationId: listVenues
+      description: >-
+        Mendapatkan halaman Venue; filter category mencocokkan nilai category
+        secara persis. Data dan total dihitung dalam satu transaksi.
+      parameters:
+        - name: page
+          in: query
+          description: Nomor halaman, dimulai dari 1.
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          description: Jumlah maksimum Venue per halaman.
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+        - name: category
+          in: query
+          description: >-
+            Filter kategori Venue dengan pencocokan persis; spasi di awal dan
+            akhir dipangkas sebelum pencocokan.
+          required: false
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+      responses:
+        "200":
+          description: Halaman Venue berhasil diperoleh.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VenueListResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+    post:
+      tags:
+        - Venues
+      summary: Membuat Venue
+      operationId: createVenue
+      description: Membuat Venue. Memerlukan sesi admin NextAuth.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VenueCreate"
+      responses:
+        "201":
+          description: Venue berhasil dibuat.
+          headers:
+            Location:
+              description: URL absolut untuk Venue yang baru dibuat.
+              required: true
+              schema:
+                type: string
+                format: uri
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Venue"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/UnprocessableContent"
+  /venues/{venueId}:
+    parameters:
+      - $ref: "#/components/parameters/VenueId"
+    get:
+      tags:
+        - Venues
+      summary: Mendapatkan detail Venue
+      operationId: getVenue
+      responses:
+        "200":
+          description: Detail Venue.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Venue"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      tags:
+        - Venues
+      summary: Memperbarui sebagian field Venue
+      operationId: patchVenue
+      description: >-
+        Memerlukan sesi admin NextAuth. Body harus berisi minimal satu field;
+        hanya field yang dikirim yang diperbarui.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VenuePatch"
+      responses:
+        "200":
+          description: Venue berhasil diperbarui.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Venue"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/UnprocessableContent"
+    delete:
+      tags:
+        - Venues
+      summary: Menghapus Venue
+      operationId: deleteVenue
+      description: >-
+        Memerlukan sesi admin NextAuth. Venue yang masih memiliki kursi tidak
+        dapat dihapus karena relasi Venue–Seat menggunakan onDelete Restrict.
+      responses:
+        "204":
+          description: Venue berhasil dihapus; respons tidak memiliki body.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /venues/{venueId}/seats:
+    parameters:
+      - $ref: "#/components/parameters/VenueId"
+    get:
+      tags:
+        - Seats
+      summary: Mendapatkan kursi milik Venue
+      operationId: listVenueSeats
+      description: Kursi diurutkan berdasarkan nomor secara menaik.
+      responses:
+        "200":
+          description: Daftar kursi dan jumlahnya.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VenueSeatsResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+components:
+  parameters:
+    VenueId:
+      name: venueId
+      in: path
+      description: ID Venue berupa bilangan bulat positif dalam rentang Prisma Int.
+      required: true
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        maximum: 2147483647
+  schemas:
+    Venue:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - slug
+        - name
+        - category
+        - location
+        - description
+        - createdAt
+      properties:
+        id:
+          type: integer
+          format: int32
+          minimum: 1
+        slug:
+          type: string
+        name:
+          type: string
+        category:
+          type: string
+        location:
+          type: string
+        description:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    VenueCreate:
+      type: object
+      description: >-
+        String input dipangkas sebelum validasi. Properti yang tidak dikenal
+        diterima tetapi diabaikan.
+      additionalProperties: true
+      required:
+        - slug
+        - name
+        - category
+        - location
+        - description
+      properties:
+        slug:
+          $ref: "#/components/schemas/VenueInputFields/properties/slug"
+        name:
+          $ref: "#/components/schemas/VenueInputFields/properties/name"
+        category:
+          $ref: "#/components/schemas/VenueInputFields/properties/category"
+        location:
+          $ref: "#/components/schemas/VenueInputFields/properties/location"
+        description:
+          $ref: "#/components/schemas/VenueInputFields/properties/description"
+    VenuePatch:
+      type: object
+      description: >-
+        Harus memuat minimal satu properti Venue yang dikenal. String input
+        dipangkas sebelum validasi; properti tidak dikenal diabaikan.
+      additionalProperties: true
+      anyOf:
+        - required:
+            - slug
+        - required:
+            - name
+        - required:
+            - category
+        - required:
+            - location
+        - required:
+            - description
+      properties:
+        slug:
+          $ref: "#/components/schemas/VenueInputFields/properties/slug"
+        name:
+          $ref: "#/components/schemas/VenueInputFields/properties/name"
+        category:
+          $ref: "#/components/schemas/VenueInputFields/properties/category"
+        location:
+          $ref: "#/components/schemas/VenueInputFields/properties/location"
+        description:
+          $ref: "#/components/schemas/VenueInputFields/properties/description"
+    VenueInputFields:
+      type: object
+      properties:
+        slug:
+          type: string
+          minLength: 3
+          maxLength: 100
+          pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        name:
+          type: string
+          minLength: 3
+          maxLength: 100
+        category:
+          type: string
+          minLength: 2
+          maxLength: 50
+        location:
+          type: string
+          minLength: 3
+          maxLength: 150
+        description:
+          type: string
+          minLength: 10
+          maxLength: 1000
+    Seat:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - number
+        - status
+        - venueId
+        - createdAt
+      properties:
+        id:
+          type: integer
+          format: int32
+          minimum: 1
+        number:
+          type: integer
+        status:
+          type: string
+          enum:
+            - tersedia
+            - digunakan
+            - ditinggalkan
+        venueId:
+          type: integer
+          format: int32
+          minimum: 1
+        createdAt:
+          type: string
+          format: date-time
+    VenueListResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - data
+        - meta
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Venue"
+        meta:
+          $ref: "#/components/schemas/PaginationMeta"
+    PaginationMeta:
+      type: object
+      additionalProperties: false
+      required:
+        - page
+        - limit
+        - total
+        - totalPages
+      properties:
+        page:
+          type: integer
+          minimum: 1
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 50
+        total:
+          type: integer
+          minimum: 0
+        totalPages:
+          type: integer
+          minimum: 0
+    VenueSeatsResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - data
+        - meta
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Seat"
+        meta:
+          type: object
+          additionalProperties: false
+          required:
+            - total
+          properties:
+            total:
+              type: integer
+              minimum: 0
+    ProblemDetails:
+      type: object
+      required:
+        - type
+        - title
+        - status
+      properties:
+        type:
+          type: string
+          format: uri-reference
+          default: about:blank
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+        errors:
+          type: array
+          items:
+            $ref: "#/components/schemas/ValidationIssue"
+      additionalProperties: true
+    ValidationIssue:
+      type: object
+      additionalProperties: false
+      required:
+        - path
+        - message
+      properties:
+        path:
+          type: string
+        message:
+          type: string
+  responses:
+    BadRequest:
+      description: Query, ID path, atau JSON request tidak valid.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    Unauthorized:
+      description: Sesi login tidak tersedia untuk operasi tulis.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    Forbidden:
+      description: Sesi tersedia tetapi pengguna bukan admin.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    NotFound:
+      description: Venue tidak ditemukan.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    Conflict:
+      description: Slug sudah digunakan atau relasi membatasi penghapusan.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    UnprocessableContent:
+      description: Isi body tidak memenuhi validasi Zod.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
