@@ -28,7 +28,6 @@ export default function SeatMap({
         {seats.map((seat) => {
           const selected = selectedSeatId === seat.id;
           const available = seat.status === "tersedia";
-
           return (
             <button
               key={seat.id}
