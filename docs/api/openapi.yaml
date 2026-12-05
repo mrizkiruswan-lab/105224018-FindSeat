@@ -15,6 +15,33 @@ tags:
   - name: Seats
     description: Kursi yang berelasi dengan Venue
 paths:
+  /cuaca:
+    get:
+      summary: Suhu terkini di sekitar kampus
+      operationId: ambilCuaca
+      responses:
+        "200":
+          description: Data suhu tersedia.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - suhuC
+                  - waktu
+                properties:
+                  suhuC:
+                    type: number
+                    example: 31.2
+                  waktu:
+                    type: string
+                    example: "2026-10-16T15:30"
+        "503":
+          description: Layanan cuaca tidak dapat dihubungi.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
   /venues:
     get:
       tags:

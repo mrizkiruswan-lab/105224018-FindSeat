@@ -2,7 +2,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { requireAdmin } from "@/lib/auth/authorization";
 import {
   seatSchema,
@@ -27,6 +27,7 @@ function getErrorCode(error: unknown): string | undefined {
 }
 
 function refreshPages() {
+  revalidateTag("venue", "max");
   revalidatePath("/tempat");
   revalidatePath("/tempat/[id]", "page");
   revalidatePath("/admin/seats");

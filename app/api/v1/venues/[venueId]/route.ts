@@ -1,4 +1,5 @@
 import { auth } from "@/auth";
+import { revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { problemResponse, readJsonBody, readVenueId, validateBody } from "@/lib/api/problem-details";
 import { venuePatchSchema } from "@/lib/validations/venue";
@@ -105,6 +106,8 @@ export async function PATCH(
       data: validation.data,
     });
 
+    revalidateTag("venue", "max");
+
     return Response.json(venue);
   } catch (error) {
     const code = getPrismaErrorCode(error);
@@ -176,6 +179,8 @@ export async function DELETE(
 
     throw error;
   }
+
+  revalidateTag("venue", "max");
 
   return new Response(null, { status: 204 });
 }

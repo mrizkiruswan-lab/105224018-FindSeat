@@ -1,7 +1,7 @@
 
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth/authorization";
 import {
@@ -53,6 +53,7 @@ export async function createVenue(
       data: result.data,
     });
 
+    revalidateTag("venue", "max");
     revalidatePath("/tempat");
     revalidatePath("/admin/venues");
 
@@ -109,6 +110,7 @@ export async function updateVenue(
       data: dataResult.data,
     });
 
+    revalidateTag("venue", "max");
     revalidatePath("/tempat");
     revalidatePath("/admin/venues");
 
@@ -162,6 +164,7 @@ export async function deleteVenue(
       where: { id: idResult.data },
     });
 
+    revalidateTag("venue", "max");
     revalidatePath("/tempat");
     revalidatePath("/admin/venues");
 
