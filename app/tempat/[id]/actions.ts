@@ -3,7 +3,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth/authorization";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 
 type CheckInInput = {
   seatId: number;
@@ -72,6 +72,7 @@ export async function createCheckIn(data: CheckInInput) {
       });
     });
 
+    revalidateTag("venue", "max");
     revalidatePath("/tempat");
     revalidatePath("/tempat/[id]", "page");
 

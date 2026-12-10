@@ -2,6 +2,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import type { ReactNode } from "react";
 import VenueCard from "@/components/VenueCard";
 
 export type VenueListItem = {
@@ -17,8 +18,12 @@ export type VenueListItem = {
 
 export default function VenueListClient({
   venues,
+  waktuDiambil,
+  children,
 }: {
   venues: VenueListItem[];
+  waktuDiambil: string;
+  children: ReactNode;
 }) {
   const [keyword, setKeyword] = useState("");
   const [category, setCategory] = useState("Semua");
@@ -59,6 +64,12 @@ export default function VenueListClient({
           Temukan perpustakaan, ruang belajar, atau coworking space dan
           periksa ketersediaan kursinya.
         </p>
+
+        <p className="mt-2 text-sm text-[#61736d]">
+          Data diambil pukul {waktuDiambil} WIB
+        </p>
+
+        {children}
       </div>
 
       <div className="mt-8 rounded-2xl border border-[#dce8e2] bg-[#f1f7f3] p-5 sm:p-6">

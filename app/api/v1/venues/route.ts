@@ -1,4 +1,5 @@
 import { auth } from "@/auth";
+import { revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { problemResponse, readJsonBody, validateBody } from "@/lib/api/problem-details";
 import {
@@ -109,6 +110,8 @@ export async function POST(request: Request) {
     const venue = await prisma.venue.create({
       data: validation.data,
     });
+
+    revalidateTag("venue", "max");
 
     return Response.json(venue, {
       status: 201,
