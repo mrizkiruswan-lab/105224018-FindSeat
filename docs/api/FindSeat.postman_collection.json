@@ -1,0 +1,264 @@
+{
+  "info": {
+    "_postman_id": "bc32731f-8ea4-4a56-b25b-77de59f1bd45",
+    "name": "FindSeat API v1",
+    "description": "Koleksi untuk pengujian API FindSeat berdasarkan docs/api/openapi.yaml. Operasi tulis memerlukan cookie sesi admin yang valid. Jalankan pada database uji; POST membuat Venue, dan DELETE menghapus Venue berdasarkan venueId.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1"
+    },
+    {
+      "key": "venueId",
+      "value": "1"
+    },
+    {
+      "key": "authCookie",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Cuaca",
+      "item": [
+        {
+          "name": "GET Cuaca",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/cuaca",
+            "description": "Mengembalikan 200 jika layanan cuaca tersedia atau 503 Problem Details jika layanan gagal."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Venues",
+      "item": [
+        {
+          "name": "GET Daftar Venue",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/venues?page=1&limit=10",
+            "description": "Mengambil halaman Venue."
+          }
+        },
+        {
+          "name": "GET Daftar Venue - page tidak valid",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/venues?page=0",
+            "description": "Kasus validasi query; harapan 400 Problem Details."
+          }
+        },
+        {
+          "name": "POST Buat Venue",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('venueSlug', 'venue-postman-' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Venue berhasil dibuat', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "  const venue = pm.response.json();",
+                  "  pm.collectionVariables.set('venueId', String(venue.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "{{authCookie}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"{{venueSlug}}\",\n  \"name\": \"Venue Postman Demo\",\n  \"category\": \"Perpustakaan\",\n  \"location\": \"Gedung Uji\",\n  \"description\": \"Venue sementara untuk pengujian koleksi Postman.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/venues",
+            "description": "Operasi tulis memerlukan cookie sesi admin. Gunakan slug unik dan jalankan hanya pada database uji."
+          }
+        },
+        {
+          "name": "POST Venue - JSON rusak",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "{{authCookie}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slug\":"
+            },
+            "url": "{{baseUrl}}/venues",
+            "description": "Kasus JSON tidak valid; harapan 400 Problem Details. Respons dapat terlebih dahulu ditolak autentikasi jika sesi admin tidak disertakan."
+          }
+        },
+        {
+          "name": "POST Venue - field wajib tidak valid",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "{{authCookie}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"\",\n  \"name\": \"\",\n  \"category\": \"\",\n  \"location\": \"\",\n  \"description\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/venues",
+            "description": "Kasus validasi input; harapan 422 Problem Details."
+          }
+        },
+        {
+          "name": "POST Venue - kategori terlalu pendek",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "{{authCookie}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"kategori-pendek\",\n  \"name\": \"Venue Kategori Pendek\",\n  \"category\": \"A\",\n  \"location\": \"Gedung Uji\",\n  \"description\": \"Venue untuk menguji validasi kategori pendek.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/venues",
+            "description": "Kasus validasi category kurang dari panjang minimum; harapan 422 Problem Details."
+          }
+        },
+        {
+          "name": "GET Detail Venue",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/venues/{{venueId}}",
+            "description": "venueId harus menunjuk ke Venue yang tersedia; harapan 200."
+          }
+        },
+        {
+          "name": "GET Detail Venue - ID tidak ditemukan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/venues/2147483647",
+            "description": "Harapan 404 Problem Details jika ID tersebut tidak ada."
+          }
+        },
+        {
+          "name": "PATCH Venue",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "{{authCookie}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Venue diperbarui melalui koleksi Postman untuk pengujian.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/venues/{{venueId}}",
+            "description": "Memerlukan cookie sesi admin dan Venue yang dapat diedit; harapan 200."
+          }
+        },
+        {
+          "name": "DELETE Venue",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "{{authCookie}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/venues/{{venueId}}",
+            "description": "Memerlukan cookie sesi admin. Menghapus Venue secara permanen; jalankan hanya pada database uji dan setelah memastikan Venue tidak memiliki kursi."
+          }
+        },
+        {
+          "name": "GET Kursi Venue",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/venues/{{venueId}}/seats",
+            "description": "venueId harus menunjuk ke Venue yang tersedia; harapan 200."
+          }
+        }
+      ]
+    }
+  ]
+}
