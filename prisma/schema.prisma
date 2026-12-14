@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
@@ -14,20 +13,75 @@ enum SeatStatus {
   ditinggalkan
 }
 
-enum Role {
-  ADMIN
-  USER
+model User {
+  id            String   @id
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @default(now()) @updatedAt
+  role          String?  @default("PENGGUNA")
+  passwordHash  String   @default("")
+
+  sessions Session[]
+  accounts Account[]
+  checkIns CheckIn[]
+  items    Item[]
 }
 
-model User {
-  id           Int      @id @default(autoincrement())
-  name         String
-  email        String   @unique
-  passwordHash String
-  role         Role     @default(USER)
-  createdAt    DateTime @default(now())
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
 
-  checkIns CheckIn[]
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @default(now()) @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now()) @updatedAt
+
+  @@index([identifier])
+}
+
+model Item {
+  id        String  @id @default(cuid())
+  pemilikId String?
+  pemilik   User?   @relation(fields: [pemilikId], references: [id], onDelete: Cascade)
+
+  @@index([pemilikId])
 }
 
 model Venue {
@@ -60,7 +114,7 @@ model CheckIn {
   name         String
   email        String
   seatId       Int
-  userId       Int?
+  userId       String?
   checkedInAt  DateTime  @default(now())
   checkedOutAt DateTime?
 

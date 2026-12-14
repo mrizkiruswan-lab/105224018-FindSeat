@@ -1,22 +1,29 @@
 
 import argon2 from "argon2";
+import {
+  hashPassword as hashScrypt,
+  verifyPassword as verifyScrypt,
+} from "better-auth/crypto";
 
 export async function hashPassword(password: string): Promise<string> {
-  return argon2.hash(password, {
-    type: argon2.argon2id,
-    memoryCost: 19456,
-    timeCost: 2,
-    parallelism: 1,
-  });
+  return hashScrypt(password);
 }
 
 export async function verifyPassword(
   password: string,
   passwordHash: string,
 ): Promise<boolean> {
-  try {
-    return await argon2.verify(passwordHash, password);
-  } catch {
+  if (passwordHash.startsWith("$argon2")) {
+    try {
+      return await argon2.verify(passwordHash, password);
+    } catch {
+      return false;
+    }
+  }
+
+  if (!/^[\da-f]{32}:[\da-f]{128}$/i.test(passwordHash)) {
     return false;
   }
+
+  return verifyScrypt({ hash: passwordHash, password });
 }

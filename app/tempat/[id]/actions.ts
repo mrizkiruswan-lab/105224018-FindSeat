@@ -27,7 +27,7 @@ export async function createCheckIn(data: CheckInInput) {
     // Ambil data pengguna langsung dari database
     const user = await prisma.user.findUnique({
       where: {
-        id: Number(sessionUser.id),
+        id: sessionUser.id,
       },
       select: {
         id: true,
