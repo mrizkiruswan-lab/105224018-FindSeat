@@ -36,6 +36,7 @@ FindSeat dikembangkan secara bertahap mulai dari Milestone 1 (v0.1) hingga Miles
 - Tailwind CSS
 - PostgreSQL 18
 - Prisma ORM 7
+- Better Auth 1.7.30
 - Zod
 - Node.js `crypto` untuk komponen AES-256-GCM
 - `tsx` untuk menjalankan script dan pengujian TypeScript
