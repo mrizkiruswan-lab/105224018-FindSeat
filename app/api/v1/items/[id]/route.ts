@@ -1,13 +1,55 @@
 import { z } from "zod";
 import { ambilSesi } from "@/lib/dal";
+import { prisma } from "@/lib/prisma";
 import { problemResponse } from "@/lib/api/problem-details";
 import { hapusItemMilik } from "@/lib/layanan/item";
+import { catatKejadian } from "@/lib/log-keamanan";
 
 type ItemRouteContext = {
   params: Promise<{ id: string }>;
 };
 
 const itemIdSchema = z.cuid();
+const skemaUbahItem = z.strictObject({
+  tersedia: z.boolean(),
+});
+
+export async function PATCH(
+  request: Request,
+  { params }: ItemRouteContext,
+) {
+  const p = await ambilSesi();
+
+  if (!p) {
+    return Response.json({ title: "Belum masuk" }, { status: 401 });
+  }
+
+  const { id: rawId } = await params;
+  const id = itemIdSchema.safeParse(rawId);
+  const body = await request.json().catch(() => null);
+  const data = skemaUbahItem.safeParse(body);
+
+  if (!id.success || !data.success) {
+    return Response.json({ title: "Data tidak valid" }, { status: 422 });
+  }
+
+  const cakupan = p.peran === "ADMIN" ? {} : { pemilikId: p.id };
+  const { count } = await prisma.item.updateMany({
+    where: { id: id.data, ...cakupan },
+    data: data.data,
+  });
+
+  if (count === 0) {
+    catatKejadian("akses_ditolak", {
+      userId: p.id,
+      itemId: id.data,
+      rute: "PATCH /api/v1/items/[id]",
+    });
+    return Response.json({ title: "Item tidak ditemukan" }, { status: 404 });
+  }
+
+  return Response.json({ id: id.data, ...data.data });
+}
 
 export async function DELETE(
   request: Request,

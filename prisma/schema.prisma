@@ -79,6 +79,7 @@ model Verification {
 model Item {
   id        String  @id @default(cuid())
   pemilikId String?
+  tersedia  Boolean @default(true)
   pemilik   User?   @relation(fields: [pemilikId], references: [id], onDelete: Cascade)
 
   @@index([pemilikId])
