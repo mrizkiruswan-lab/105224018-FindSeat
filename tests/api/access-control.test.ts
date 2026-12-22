@@ -15,6 +15,7 @@ vi.mock("@/lib/layanan/item", () => ({
 vi.mock("@/lib/prisma", () => ({
   prisma: { user: { findMany: mocks.findMany } },
 }));
+vi.mock("server-only", () => ({}));
 
 const { DELETE } = await import("@/app/api/v1/items/[id]/route");
 const { GET } = await import("@/app/api/v1/pengguna/route");

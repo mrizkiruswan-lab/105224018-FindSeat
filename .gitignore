@@ -35,6 +35,9 @@ yarn-error.log*
 !.env.local.example
 !.env.example
 
+# local authentication cookies
+.lab/
+
 # vercel
 .vercel
 
