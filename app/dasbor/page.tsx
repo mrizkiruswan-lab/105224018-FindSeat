@@ -28,8 +28,9 @@ export default async function HalamanDasbor() {
               key={item.id}
               className="rounded-xl border border-[#dce8e2] bg-white p-5"
             >
-              <span className="font-medium text-[#163b32]">Item</span>
-              <span className="ml-2 text-sm text-gray-600">{item.id}</span>
+              <p className="font-medium text-[#163b32]">{item.judul}</p>
+              <p className="mt-1 text-sm text-gray-600">{item.kategori}</p>
+              <p className="mt-1 text-xs text-gray-500">{item.id}</p>
               <FormHapusItem id={item.id} />
             </li>
           ))}

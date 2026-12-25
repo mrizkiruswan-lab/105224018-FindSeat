@@ -2,7 +2,7 @@ import { z } from "zod";
 import { ambilSesi } from "@/lib/dal";
 import { prisma } from "@/lib/prisma";
 import { problemResponse } from "@/lib/api/problem-details";
-import { hapusItemMilik } from "@/lib/layanan/item";
+import { ambilItemMilik, hapusItemMilik } from "@/lib/layanan/item";
 import { catatKejadian } from "@/lib/log-keamanan";
 import { suspiciousInputDetected, writeSecurityEvent } from "@/lib/security/logging";
 
@@ -14,6 +14,48 @@ const itemIdSchema = z.cuid();
 const skemaUbahItem = z.strictObject({
   tersedia: z.boolean(),
 });
+
+export async function GET(
+  request: Request,
+  { params }: ItemRouteContext,
+) {
+  const pengguna = await ambilSesi();
+  const instance = new URL(request.url).pathname;
+
+  if (!pengguna) {
+    return problemResponse({
+      title: "Unauthorized",
+      status: 401,
+      detail: "Login diperlukan untuk melihat item.",
+      instance,
+    });
+  }
+
+  const { id } = await params;
+  const hasilValidasi = itemIdSchema.safeParse(id);
+
+  if (!hasilValidasi.success) {
+    return problemResponse({
+      title: "Bad Request",
+      status: 400,
+      detail: "ID item tidak valid.",
+      instance,
+    });
+  }
+
+  const item = await ambilItemMilik(pengguna, hasilValidasi.data);
+
+  if (!item) {
+    return problemResponse({
+      title: "Not Found",
+      status: 404,
+      detail: "Item tidak ditemukan.",
+      instance,
+    });
+  }
+
+  return Response.json(item);
+}
 
 export async function PATCH(
   request: Request,

@@ -78,6 +78,8 @@ model Verification {
 
 model Item {
   id        String  @id @default(cuid())
+  judul     String  @default("Item lama")
+  kategori  String  @default("Perlengkapan")
   pemilikId String?
   tersedia  Boolean @default(true)
   pemilik   User?   @relation(fields: [pemilikId], references: [id], onDelete: Cascade)
@@ -111,18 +113,18 @@ model Seat {
 }
 
 model CheckIn {
-  id           Int       @id @default(autoincrement())
-  name         String
-  email        String
-  seatId       Int
-  userId       String?
-  checkedInAt  DateTime  @default(now())
-  checkedOutAt DateTime?
-  signedPayload        String?
-  signature            String?
-  signingKeyId         String?
+  id                    Int       @id @default(autoincrement())
+  name                  String
+  email                 String
+  seatId                Int
+  userId                String?
+  checkedInAt           DateTime  @default(now())
+  checkedOutAt          DateTime?
+  signedPayload         String?
+  signature             String?
+  signingKeyId          String?
   encryptedPersonalData String?
-  encryptionKeyId      String?
+  encryptionKeyId       String?
 
   seat Seat  @relation(fields: [seatId], references: [id], onDelete: Restrict)
   user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
