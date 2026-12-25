@@ -8,7 +8,7 @@ export async function requireAuth() {
   const session = await auth();
 
   if (!session?.user?.id) {
-    redirect("/login");
+    redirect("/masuk");
   }
 
   return session.user;

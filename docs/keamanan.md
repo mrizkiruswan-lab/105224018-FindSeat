@@ -1,83 +1,29 @@
-# Keamanan FindSeat Milestone 3
+# Matriks Akses FindSeat
 
-## Gambaran
+Matriks berikut menggunakan prinsip deny-by-default dan diimplementasikan pada `lib/otorisasi.ts`.
 
-FindSeat menggunakan Next.js App Router, Auth.js/NextAuth dengan credential
-provider, JWT session, PostgreSQL, dan Prisma. Akses sensitif dilakukan di
-Route Handler, Server Action, dan halaman server.
+| Izin (`resource:aksi`) | Tamu | PENGGUNA | ADMIN |
+|---|---:|---:|---:|
+| `item:buat` | Ditolak | Diizinkan | Diizinkan |
+| `item:kelola-semua` | Ditolak | Ditolak | Diizinkan |
+| `pengguna:lihat` | Ditolak | Ditolak | Diizinkan |
+| `pengguna:ubah-peran` | Ditolak | Ditolak | Diizinkan |
 
-## Autentikasi
+Untuk item, otorisasi juga dibatasi kepemilikan di database: PENGGUNA hanya dapat membaca atau menghapus baris dengan `pemilikId` yang sama dengan ID dari sesi tervalidasi. ADMIN dapat mengelola semua item. ID yang dikirim client tidak digunakan sebagai sumber identitas atau pemilik.
 
-- Credentials divalidasi menggunakan Zod.
-- Password di-hash dengan Argon2id.
-- Identitas dan role disimpan pada JWT session.
-- Data pengguna tidak dipercaya dari request body atau local storage.
-- Login dan logout menggunakan NextAuth.
-- Secret session berasal dari `AUTH_SECRET`.
+API mengembalikan `401` jika sesi tidak valid, `403` jika pengguna tidak memiliki izin fungsi, dan `404` jika objek tidak ada atau di luar cakupan pemilik. Respons `404` menyamarkan keberadaan objek milik pengguna lain.
 
-## Session
+Rancangan, penegakan pada server, dan bukti pengujian dijelaskan di [dokumentasi praktikum Modul 10](praktikum/modul-10.md).
 
-Session menggunakan strategi JWT melalui NextAuth. Cookie session dipindai dan
-divalidasi oleh NextAuth; aplikasi tidak mem-parsing role dari cookie secara
-manual.
+## Status Risiko Modul 11
 
-## Role dan Matriks Akses
-
-| Fitur | Guest | USER | ADMIN |
-|---|---|---|---|
-| Melihat Venue dan Seat | Ya | Ya | Ya |
-| Membuat/mengubah/menghapus Venue | Tidak | Tidak | Ya |
-| Membuat/mengubah/menghapus Seat | Tidak | Tidak | Ya |
-| Membuat CheckIn | Tidak | Ya | Sesuai kebijakan |
-| Melihat CheckIn | Tidak | Miliknya sendiri | Semua |
-| Checkout atau menghapus CheckIn | Tidak | Miliknya sendiri | Semua |
-
-## Perlindungan Implementasi
-
-- Helper `requireAuth()` dan `requireAdmin()` melindungi halaman dan Server
-  Action.
-- Route Handler Venue memeriksa session dan role Admin sebelum operasi tulis.
-- Route Handler CheckIn memfilter query berdasarkan `userId`.
-- Detail, patch, dan delete CheckIn menggunakan filter
-  `id + userId` untuk USER. Penyimpanan ID dan role dilakukan di server.
-- Semua request database menggunakan Prisma; variabel SQL tidak dirakit
-  secara manual.
-- Zod memvalidasi parameter, query, dan body.
-- Respons kegagalan menggunakan RFC 9457 dengan
-  `application/problem+json`.
-
-## OWASP Top 10:2025
-
-| Kategori OWASP | Ancaman pada FindSeat | Mitigasi | Bukti |
-|---|---|---|---|
-| Broken Access Control | Guest atau USER mengakses CRUD Admin atau CheckIn milik orang lain | Pemeriksaan session/role; filter ownership langsung pada query | Test Guest 401, role USER 403, IDOR 404 |
-| Authentication Failures | Kredensial lemah, password plaintext, atau session tidak valid | Zod, Argon2id, Auth.js, secret environment | Pengujian password dan Route Handler |
-| Injection | Input pencarian, body, atau parameter memanipulasi query | Prisma dan Zod | Test validation dan query pagination |
-| Security Misconfiguration | Secret atau konfigurasi session salah, cache sensitif terlalu terbuka | `.env` tidak dilacak, contoh env bersih, respons no-store untuk cuaca | Review `.gitignore` dan konfigurasi |
-| Mishandling of Exceptional Conditions | Stack trace atau kegagalan internal dibocorkan | Problem Details, log server ringkas, pesan aman | Test 400/422/404/409/500 |
-
-## Pengujian Keamanan
-
-| No. | Skenario | Expected | Actual | Status |
+| Kategori | Ancaman/titik uji pada produk | Kontrol | Bukti sebelum | Bukti sesudah |
 |---|---|---|---|---|
-| 1 | Guest mengakses POST Venue/Admin | 401 | 401 | PASS |
-| 2 | User mengakses POST Venue | 403 | 403 | PASS |
-| 3 | User melihat CheckIn milik User lain | 404 | 404 | PASS |
-| 4 | Admin melihat CheckIn milik User lain | 200 | 200 | PASS |
-| 5 | Guest membuat CheckIn | 401 | 401 | PASS |
-| 6 | Body CheckIn tidak valid | 422 | 422 | PASS |
+| A01 Broken Access Control | Pengguna lain mencoba mengubah ketersediaan item melalui PATCH | Filter `pemilikId` pada `updateMany`; 404 untuk item di luar cakupan; ADMIN dapat mengelola semua item | Tidak direproduksi pada kode rentan | [`a01-sesudah.txt`](bukti/a01-sesudah.txt), [`item-idor.test.ts`](../tests/api/item-idor.test.ts) |
+| A02 Security Misconfiguration | Header keamanan respons aplikasi | `headers()` pada `next.config.ts`, CSP, `poweredByHeader: false` | Tidak direkam | [`a02-sesudah.txt`](bukti/a02-sesudah.txt) |
+| A03 Software Supply Chain Failures | Kerentanan dependensi produksi | Lockfile, `npm ci`, `npm audit`, verifikasi signatures | [`a03-sebelum.txt`](bukti/a03-sebelum.txt) | [`a03-sesudah.txt`](bukti/a03-sesudah.txt), [`a03-signatures.txt`](bukti/a03-signatures.txt); 4 temuan high tersisa |
+| A05 Injection | Tidak ada endpoint pencarian item atau render HTML mentah pada kode aplikasi saat audit | Prisma query builder untuk API venue; ekspresi teks React untuk deskripsi | Tidak berlaku; tidak ada jalur rentan yang direproduksi | Audit kode dicatat di [Dokumen Teknis Modul 11](praktikum/modul-11.md#3-analisis-dan-mitigasi-injection-a05); tidak ada payload/tangkapan layar |
+| A07 Authentication Failures | Percobaan login gagal berulang | Better Auth membatasi `/sign-in/email` menjadi 5 percobaan per 60 detik | Tidak direkam | [`a07-sesudah.txt`](bukti/a07-sesudah.txt): 5×401, 3×429 |
+| A09 Security Logging and Alerting Failures | Login gagal dan akses item ditolak tidak tercatat | Log JSON per kejadian; email tersamar; tanpa password/token/cookie | Tidak direkam | [`a09-sesudah.txt`](bukti/a09-sesudah.txt) |
 
-Hasil aktual berasal dari Vitest pada database uji `produk_test`.
-
-## Keterbatasan dan Risiko Residual
-
-- CSRF NextAuth belum diuji menggunakan suite browser khusus.
-- Rate limiting belum diterapkan pada login dan API.
-- Tidak ada audit log terstruktur untuk seluruh perubahan sensitif.
-- Integrasi cuaca publik tidak memerlukan credential, tetapi ketersediaannya
-  dapat berubah dan menimbulkan fallback 503.
-- Session JWT tidak mempunyai mekanisme pencabutan berbasis database.
-- Tidak ada rotasi secret otomatis.
-
-Rencana penyempurnaan: implementasi CSRF/rate limiting, audit log, session
-store server-side, dan monitoring kegagalan layanan pada Final Project.
+Rincian lingkungan uji, batas cakupan, hasil, dan risiko residual tersedia di [Dokumen Teknis Modul 11](praktikum/modul-11.md).

@@ -73,7 +73,7 @@ describe("API daftar Venue", () => {
 
   it("POST menolak role USER dengan 403", async () => {
     authMock.mockResolvedValue({
-      user: { id: "test-user", role: "USER" },
+      user: { id: "test-user", role: "PENGGUNA" },
     });
     const response = await POST(
       new Request(endpoint, {

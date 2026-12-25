@@ -44,18 +44,18 @@ beforeEach(async () => {
   await prisma.user.createMany({
     data: [
       {
-        id: 9001,
+        id: "9001",
         name: "User A",
         email: "a@checkin.test",
         passwordHash: "synthetic",
-        role: "USER",
+        role: "PENGGUNA",
       },
       {
-        id: 9002,
+        id: "9002",
         name: "User B",
         email: "b@checkin.test",
         passwordHash: "synthetic",
-        role: "USER",
+        role: "PENGGUNA",
       },
     ],
   });
@@ -107,7 +107,7 @@ describe("API CheckIn", () => {
   it("User dapat membuat dan melihat CheckIn miliknya", async () => {
     const { userA, seat } = await createFixture();
     authMock.mockResolvedValue({
-      user: { id: String(userA.id), role: "USER" },
+      user: { id: String(userA.id), role: "PENGGUNA" },
     });
 
     const createResponse = await POST(
@@ -139,7 +139,7 @@ describe("API CheckIn", () => {
       },
     });
     authMock.mockResolvedValue({
-      user: { id: String(userA.id), role: "USER" },
+      user: { id: String(userA.id), role: "PENGGUNA" },
     });
 
     const response = await checkInRoute.GET(
@@ -178,7 +178,7 @@ describe("API CheckIn", () => {
   it("POST mengembalikan 422 untuk body tidak valid", async () => {
     const { userA } = await createFixture();
     authMock.mockResolvedValue({
-      user: { id: String(userA.id), role: "USER" },
+      user: { id: String(userA.id), role: "PENGGUNA" },
     });
 
     const response = await POST(
@@ -203,7 +203,7 @@ describe("API CheckIn", () => {
       },
     });
     authMock.mockResolvedValue({
-      user: { id: String(userA.id), role: "USER" },
+      user: { id: String(userA.id), role: "PENGGUNA" },
     });
 
     const patchResponse = await checkInRoute.PATCH(

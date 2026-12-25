@@ -35,7 +35,7 @@ async function getAuthorizedCheckIn(
   const where =
     session.user.role === "ADMIN"
       ? { id: checkInId }
-      : { id: checkInId, userId: Number(session.user.id) };
+      : { id: checkInId, userId: session.user.id };
 
   const checkIn = await prisma.checkIn.findFirst({
     where,

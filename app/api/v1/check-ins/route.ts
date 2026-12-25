@@ -47,7 +47,7 @@ export async function GET(request: Request) {
   const where =
     session.user.role === "ADMIN"
       ? {}
-      : { userId: Number(session.user.id) };
+      : { userId: session.user.id };
 
   const [checkIns, total] = await prisma.$transaction([
     prisma.checkIn.findMany({
@@ -102,9 +102,8 @@ export async function POST(request: Request) {
     return validation.response;
   }
 
-  const userId = Number(session.user.id);
   const user = await prisma.user.findUnique({
-    where: { id: userId },
+    where: { id: session.user.id },
     select: { id: true, name: true, email: true },
   });
 
