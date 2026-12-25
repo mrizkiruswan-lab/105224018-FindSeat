@@ -2,6 +2,7 @@
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, SeatStatus } from "../generated/prisma/client";
+import { hashPassword } from "../lib/auth/password";
 
 const adapter = new PrismaPg({
   connectionString: process.env.DATABASE_URL!,
@@ -93,6 +94,92 @@ async function main() {
   }
 
   console.log("Semua data Venue dan Seat berhasil dimasukkan.");
+
+  const accounts = [
+    {
+      name: "Admin Test",
+      email: "admin@findseat.test",
+      password: "AdminDemo2026!",
+      role: "ADMIN" as const,
+    },
+    {
+      name: "User Test A",
+      email: "user-a@findseat.test",
+      password: "UserADemo2026!",
+      role: "USER" as const,
+    },
+    {
+      name: "User Test B",
+      email: "user-b@findseat.test",
+      password: "UserBDemo2026!",
+      role: "USER" as const,
+    },
+  ];
+
+  const users = [];
+  for (const account of accounts) {
+    users.push(
+      await prisma.user.upsert({
+        where: { email: account.email },
+        update: {
+          name: account.name,
+          passwordHash: await hashPassword(account.password),
+          role: account.role,
+        },
+        create: {
+          name: account.name,
+          email: account.email,
+          passwordHash: await hashPassword(account.password),
+          role: account.role,
+        },
+      }),
+    );
+  }
+
+  const syntheticEmails = accounts
+    .filter((account) => account.role === "USER")
+    .map((account) => account.email);
+  await prisma.checkIn.deleteMany({
+    where: { email: { in: syntheticEmails } },
+  });
+
+  const availableSeats = await prisma.seat.findMany({
+    where: { status: "tersedia" },
+    take: 2,
+    orderBy: { id: "asc" },
+  });
+
+  if (availableSeats.length > 0) {
+    await prisma.checkIn.create({
+      data: {
+        seatId: availableSeats[0].id,
+        userId: users[1].id,
+        name: users[1].name,
+        email: users[1].email,
+      },
+    });
+    await prisma.seat.update({
+      where: { id: availableSeats[0].id },
+      data: { status: "digunakan" },
+    });
+  }
+
+  if (availableSeats.length > 1) {
+    await prisma.checkIn.create({
+      data: {
+        seatId: availableSeats[1].id,
+        userId: users[2].id,
+        name: users[2].name,
+        email: users[2].email,
+      },
+    });
+    await prisma.seat.update({
+      where: { id: availableSeats[1].id },
+      data: { status: "digunakan" },
+    });
+  }
+
+  console.log("Akun dan CheckIn sintetis berhasil dimasukkan.");
 }
 
 main()

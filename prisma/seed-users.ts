@@ -19,9 +19,15 @@ async function main() {
       role: Role.ADMIN,
     },
     {
-      name: "User FindSeat",
-      email: "user@findseat.test",
-      password: "UserDemo2026!",
+      name: "User Test A",
+      email: "user-a@findseat.test",
+      password: "UserADemo2026!",
+      role: Role.USER,
+    },
+    {
+      name: "User Test B",
+      email: "user-b@findseat.test",
+      password: "UserBDemo2026!",
       role: Role.USER,
     },
   ];

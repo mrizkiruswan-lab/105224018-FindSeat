@@ -12,6 +12,7 @@ FindSeat dikembangkan secara bertahap mulai dari Milestone 1 (v0.1) hingga Miles
 |---|---|
 | v0.1 | Pengembangan antarmuka web responsif, daftar tempat, denah kursi, dan simulasi check-in. |
 | v0.2 | Integrasi logika server, PostgreSQL, Prisma ORM 7, CRUD Venue dan Seat, serta validasi server menggunakan Zod. |
+| v0.3 | REST API v1, Auth.js role-based authorization, ownership CheckIn, integrasi cuaca, OpenAPI, dan automated API/security testing. |
 
 ## Fitur
 
@@ -27,6 +28,10 @@ FindSeat dikembangkan secara bertahap mulai dari Milestone 1 (v0.1) hingga Miles
 - **Transaksi database:** menjaga konsistensi data ketika proses check-in berlangsung.
 - **Desain responsif:** mendukung tampilan mobile, tablet, dan desktop.
 - **Komponen kriptografi:** menyediakan fungsi enkripsi dan dekripsi data menggunakan AES-256-GCM, termasuk pemeriksaan integritas data.
+- **REST API v1:** endpoint Venue, Seat, dan CheckIn menggunakan Zod dan Problem Details RFC 9457.
+- **Autentikasi:** login credential Auth.js/NextAuth dengan password Argon2id.
+- **Otorisasi:** role `USER` dan `ADMIN`, pemeriksaan halaman, Server Action, dan Route Handler.
+- **Layanan eksternal:** Open-Meteo untuk data cuaca dengan timeout dan fallback 503.
 
 ## Teknologi
 
@@ -298,6 +303,18 @@ Jalankan pengujian kriptografi:
 npm run test:crypto
 ```
 
+Jalankan seluruh pengujian Vitest:
+
+```bash
+npm run test:run
+```
+
+Jalankan migrasi pada database uji terpisah:
+
+```bash
+npm run db:test
+```
+
 Pengujian aplikasi juga mencakup pengelolaan Venue dan Seat, integrasi database, check-in, pembatasan penghapusan berdasarkan relasi, dan rollback transaksi.
 
 ## Dokumentasi dan Bukti Implementasi
@@ -307,6 +324,8 @@ Dokumentasi praktikum dan bukti pengerjaan tersedia pada direktori `docs/praktik
 Dokumentasi yang tersedia:
 
 - [`docs/praktikum/modul-06.md`](docs/praktikum/modul-06.md)
+- [`docs/api/openapi.yaml`](docs/api/openapi.yaml)
+- [`docs/keamanan.md`](docs/keamanan.md)
 
 Bukti implementasi tersimpan pada:
 
@@ -326,29 +345,39 @@ Screenshot tersebut mencakup:
 
 Bukti antarmuka Milestone 1 juga tersedia pada direktori `docs/bukti/`.
 
-## Batasan Produk v0.2
+## Konfigurasi Environment v0.3
 
-Pada versi ini, FindSeat telah memiliki integrasi database dan pengelolaan data melalui CRUD serta Server Actions.
+Salin `.env.example` atau `.env.local.example`, lalu isi hanya nilai lokal
+sintetis. Variabel yang digunakan:
 
-Namun, beberapa pengembangan lanjutan masih diperlukan:
+```env
+DATABASE_URL=
+TEST_DATABASE_URL=
+AUTH_SECRET=
+CUACA_API_URL=https://api.open-meteo.com/v1/forecast
+FINDSEAT_ENCRYPTION_KEY=
+```
 
-- Autentikasi dan otorisasi pengguna belum diimplementasikan.
-- Halaman administrasi masih digunakan untuk pengujian lokal dan belum dilindungi autentikasi admin.
-- Pembaruan status kursi belum menggunakan mekanisme real-time.
-- Fitur temporary leave dan auto release belum diimplementasikan.
-- Komponen AES-256-GCM belum terintegrasi otomatis dengan penyimpanan data aplikasi atau database.
+Database pengembangan dan database pengujian harus dipisahkan. Jangan commit
+file `.env`, `.env.local`, `.env.test`, atau credential.
 
-Aplikasi tidak boleh dipublikasikan sebagai layanan administrasi publik sebelum pengamanan akses diterapkan.
+## API dan Integrasi Eksternal
 
-## Pengembangan Berikutnya
+- API REST tersedia di `/api/v1/venues`, `/api/v1/venues/{venueId}`,
+  `/api/v1/venues/{venueId}/seats`, `/api/v1/check-ins`, dan
+  `/api/v1/check-ins/{checkInId}`.
+- Data cuaca Open-Meteo tersedia melalui `/api/v1/cuaca`.
+- Integrasi eksternal memiliki timeout, validasi Zod, respons kosong/gagal,
+  dan fallback Problem Details HTTP 503.
+- Spesifikasi lengkap tersedia pada [`docs/api/openapi.yaml`](docs/api/openapi.yaml).
 
-- Implementasi autentikasi dan otorisasi pengguna.
-- Penguatan keamanan akses administrasi.
-- Pembaruan status kursi secara real-time.
-- Implementasi temporary leave dan auto release.
-- Penyempurnaan pengelolaan check-in dan check-out.
-- Integrasi komponen kriptografi dengan penyimpanan data yang membutuhkan perlindungan.
-- Pengelolaan kunci yang aman, termasuk rotasi kunci dan prosedur pemulihan.
+## Batasan Produk v0.3
+
+- Pembaruan status kursi belum real-time.
+- CSRF/rate limiting belum diperkuat secara khusus.
+- Audit log belum tersedia sebagai layanan terstruktur.
+- Temporary leave/check-out saat ini diwakili oleh operasi PATCH CheckIn.
+- Komponen AES-256-GCM belum terintegrasi otomatis dengan penyimpanan aplikasi.
 
 ## Pengembang
 

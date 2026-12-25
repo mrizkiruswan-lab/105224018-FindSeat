@@ -14,7 +14,114 @@ tags:
     description: Operasi koleksi dan detail Venue
   - name: Seats
     description: Kursi yang berelasi dengan Venue
+  - name: CheckIns
+    description: CheckIn milik pengguna yang terautentikasi
 paths:
+  /check-ins:
+    get:
+      tags: [CheckIns]
+      summary: Mendapatkan CheckIn yang dapat diakses pengguna
+      description: Pengguna hanya melihat CheckIn miliknya; Admin melihat seluruh CheckIn.
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 10 }
+      responses:
+        "200":
+          description: Halaman CheckIn.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/CheckIn" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    post:
+      tags: [CheckIns]
+      summary: Membuat CheckIn untuk kursi yang tersedia
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [seatId]
+              properties:
+                seatId:
+                  type: integer
+                  minimum: 1
+      responses:
+        "201":
+          description: CheckIn berhasil dibuat.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CheckIn" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/UnprocessableContent" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /check-ins/{checkInId}:
+    parameters:
+      - name: checkInId
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    get:
+      tags: [CheckIns]
+      summary: Mendapatkan detail CheckIn milik sendiri
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Detail CheckIn.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CheckIn" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      tags: [CheckIns]
+      summary: Menyelesaikan CheckIn (temporary leave/check-out)
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [checkedOut]
+              properties:
+                checkedOut:
+                  type: boolean
+                  const: true
+      responses:
+        "200":
+          description: CheckIn selesai.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CheckIn" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/UnprocessableContent" }
+    delete:
+      tags: [CheckIns]
+      summary: Menghapus CheckIn milik sendiri atau oleh Admin
+      security:
+        - cookieAuth: []
+      responses:
+        "204": { description: CheckIn berhasil dihapus. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
   /cuaca:
     get:
       summary: Suhu terkini di sekitar kampus
@@ -218,6 +325,11 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
 components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: authjs.session-token
   parameters:
     VenueId:
       name: venueId
@@ -230,6 +342,39 @@ components:
         minimum: 1
         maximum: 2147483647
   schemas:
+    CheckIn:
+      type: object
+      required:
+        - id
+        - name
+        - email
+        - seatId
+        - checkedInAt
+      properties:
+        id:
+          type: integer
+          format: int32
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        seatId:
+          type: integer
+          format: int32
+        userId:
+          anyOf:
+            - type: integer
+              format: int32
+            - type: "null"
+        checkedInAt:
+          type: string
+          format: date-time
+        checkedOutAt:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: "null"
     Venue:
       type: object
       additionalProperties: false

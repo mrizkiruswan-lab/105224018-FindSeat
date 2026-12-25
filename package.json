@@ -1,6 +1,6 @@
 {
   "name": "findseat-web",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -9,7 +9,7 @@
     "lint": "eslint",
     "test": "vitest",
     "test:run": "vitest run",
-    "db:test": "dotenv -e .env.test -- prisma migrate deploy",
+    "db:test": "dotenv run -f .env.test -- prisma migrate deploy",
     "test:crypto": "vitest run tests/crypto.test.ts"
   },
   "dependencies": {

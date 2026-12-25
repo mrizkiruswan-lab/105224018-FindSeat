@@ -6,10 +6,11 @@ vi.mock("next/cache", () => ({
   cacheLife: vi.fn(),
   cacheTag: vi.fn(),
 }));
+const { authMock } = vi.hoisted(() => ({
+  authMock: vi.fn(),
+}));
 vi.mock("@/auth", () => ({
-  auth: vi.fn(async () => ({
-    user: { id: "test-admin", role: "ADMIN" },
-  })),
+  auth: authMock,
 }));
 
 const { prisma } = await import("@/lib/prisma");
@@ -47,6 +48,9 @@ function validVenue() {
 beforeEach(async () => {
   assertProductTestDatabase();
   vi.clearAllMocks();
+  authMock.mockResolvedValue({
+    user: { id: "test-admin", role: "ADMIN" },
+  });
   await prisma.checkIn.deleteMany();
   await prisma.seat.deleteMany();
   await prisma.venue.deleteMany();
@@ -54,6 +58,34 @@ beforeEach(async () => {
 });
 
 describe("API daftar Venue", () => {
+  it("POST menolak Guest dengan 401", async () => {
+    authMock.mockResolvedValue(null);
+    const response = await POST(
+      new Request(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(validVenue()),
+      }),
+    );
+
+    expect(response.status).toBe(401);
+  });
+
+  it("POST menolak role USER dengan 403", async () => {
+    authMock.mockResolvedValue({
+      user: { id: "test-user", role: "USER" },
+    });
+    const response = await POST(
+      new Request(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(validVenue()),
+      }),
+    );
+
+    expect(response.status).toBe(403);
+  });
+
   it("GET mengembalikan satu Venue dan metadata pagination", async () => {
     const response = await GET(new Request(endpoint));
     const body = await response.json();
