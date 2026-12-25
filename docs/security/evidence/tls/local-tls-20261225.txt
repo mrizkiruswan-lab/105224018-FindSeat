@@ -1,0 +1,7 @@
+Date: 2026-12-25
+Method: Generate a 30-day RSA 2048 SHA-256 self-signed certificate for localhost
+SAN: DNS:localhost, IP:127.0.0.1
+Status: certificate generation succeeded
+
+Live TLS handshake, HTTP redirect, and cipher scan were not completed because
+the Docker Compose deployment engine stopped before Nginx could be launched.

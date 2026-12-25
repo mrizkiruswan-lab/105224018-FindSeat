@@ -1,0 +1,11 @@
+Date: 2026-12-25
+Target: host.docker.internal
+Command: nmap -Pn -p 3000,5432 host.docker.internal
+
+3000/tcp open ppp
+5432/tcp open postgresql
+
+Interpretation: Direct host baseline has both ports open. This does not prove
+the Compose deployment segment is implemented. Live post-implementation
+Compose verification is NOT TESTED/PARTIAL because Docker Desktop could not
+remain running for the final stack deployment.

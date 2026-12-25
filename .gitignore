@@ -34,6 +34,7 @@ yarn-error.log*
 .env*
 !.env.local.example
 !.env.example
+!.env.compose.example
 
 # local authentication cookies
 .lab/
@@ -46,3 +47,11 @@ yarn-error.log*
 next-env.d.ts
 
 /generated/prisma
+
+# local security evidence and backup artifacts
+/logs/
+/backups/
+
+# local TLS private key and certificate
+/nginx/tls/*.key
+/nginx/tls/*.crt

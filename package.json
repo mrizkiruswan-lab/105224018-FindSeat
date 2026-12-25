@@ -10,7 +10,10 @@
     "test": "vitest",
     "test:run": "vitest run",
     "db:test": "dotenv run -f .env.test -- prisma migrate deploy",
-    "test:crypto": "vitest run tests/crypto.test.ts tests/crypto/"
+    "test:crypto": "vitest run tests/crypto.test.ts tests/crypto/",
+    "backup:testdb": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/backup-testdb.ps1",
+    "restore:testdb": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/restore-testdb.ps1",
+    "security:detection": "vitest run tests/security/detection.test.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

@@ -39,6 +39,14 @@ export const auth = betterAuth({
             rute: ctx.path,
           });
         }
+      } else {
+        const email = ctx.body?.email;
+        if (typeof email === "string") {
+          catatKejadian("login_berhasil", {
+            email: samarkanEmail(email),
+            rute: ctx.path,
+          });
+        }
       }
     }),
   },

@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { problemResponse } from "@/lib/api/problem-details";
 import { hapusItemMilik } from "@/lib/layanan/item";
 import { catatKejadian } from "@/lib/log-keamanan";
+import { suspiciousInputDetected, writeSecurityEvent } from "@/lib/security/logging";
 
 type ItemRouteContext = {
   params: Promise<{ id: string }>;
@@ -29,6 +30,20 @@ export async function PATCH(
   const body = await request.json().catch(() => null);
   const data = skemaUbahItem.safeParse(body);
 
+  if (suspiciousInputDetected(JSON.stringify(body))) {
+    writeSecurityEvent({
+      level: "warning",
+      event: "WEB_SUSPICIOUS_INPUT",
+      source: "web",
+      actorId: p?.id ?? null,
+      ip: "REDACTED",
+      details: {
+        rute: "PATCH /api/v1/items/[id]",
+        reason: "suspicious_input_pattern",
+      },
+    });
+  }
+
   if (!id.success || !data.success) {
     return Response.json({ title: "Data tidak valid" }, { status: 422 });
   }
@@ -40,6 +55,17 @@ export async function PATCH(
   });
 
   if (count === 0) {
+    writeSecurityEvent({
+      level: "warning",
+      event: "AUTHZ_PRIVILEGE_VIOLATION",
+      source: "authorization",
+      actorId: p.id,
+      ip: "REDACTED",
+      details: {
+        status: 404,
+        rute: "PATCH /api/v1/items/[id]",
+      },
+    });
     catatKejadian("akses_ditolak", {
       userId: p.id,
       itemId: id.data,

@@ -1,0 +1,19 @@
+Backup:
+Start UTC=2026-12-25T10:01:36.3606034Z
+Finish UTC=2026-12-25T10:01:37.8693870Z
+Duration=1.51 seconds
+Status=PASS
+Database=produk_test
+
+Restore:
+Database=produk_restore_20261225100330
+Start UTC=2026-12-25T10:03:30.2267176Z
+Finish UTC=2026-12-25T10:03:33.3088706Z
+Duration=3.08 seconds
+Status=PASS
+
+Validation:
+Venue source=1 restored=1
+Seat source=0 restored=0
+CheckIn source=0 restored=0
+User source=2 restored=2

@@ -1,0 +1,10 @@
+Date: 2026-12-25
+Skenario: brute force login sintetis dan recovery database uji
+
+Detection: PASS, automated test generated AUTH_BRUTE_FORCE_SUSPECTED.
+Analysis: PASS, alert classified as synthetic true positive.
+Containment: documented; live IP blocking not executed.
+Recovery: isolated PostgreSQL restore completed in 3.08 seconds.
+Validation: Venue, Seat, CheckIn, and User counts matched source database.
+RTO: PARTIAL, database restore target not full end-to-end service.
+RPO: NOT TESTED for production; test snapshot matched source at restore time.

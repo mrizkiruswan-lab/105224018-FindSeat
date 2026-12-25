@@ -1,0 +1,9 @@
+Date: 2026-12-25
+Command: npm run security:detection
+Result: 1 test file passed, 4 tests passed
+
+Scenarios:
+- 5 failed login events from 192.0.2.10 trigger brute-force alert.
+- 3 repeated privilege violations trigger repeated privilege alert.
+- UNION SELECT-style input triggers suspicious input alert.
+- Normal text and seat identifiers do not trigger suspicious input.

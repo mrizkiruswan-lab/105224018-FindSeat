@@ -346,6 +346,20 @@ Dokumentasi yang tersedia:
 
 - [`docs/praktikum/modul-06.md`](docs/praktikum/modul-06.md)
 - [`docs/api/openapi.yaml`](docs/api/openapi.yaml)
+- [`docs/security/initial-security-audit.md`](docs/security/initial-security-audit.md)
+- [`docs/security/network-security.md`](docs/security/network-security.md)
+- [`docs/security/tls-configuration.md`](docs/security/tls-configuration.md)
+- [`docs/security/secrets-audit.md`](docs/security/secrets-audit.md)
+- [`docs/security/data-classification.md`](docs/security/data-classification.md)
+- [`docs/security/backup-recovery.md`](docs/security/backup-recovery.md)
+- [`docs/security/risk-comparison.md`](docs/security/risk-comparison.md)
+- [`docs/security/security-logging.md`](docs/security/security-logging.md)
+- [`docs/security/detection-rules.md`](docs/security/detection-rules.md)
+- [`docs/security/alert-analysis.md`](docs/security/alert-analysis.md)
+- [`docs/security/incident-response-playbook.md`](docs/security/incident-response-playbook.md)
+- [`docs/security/incident-simulation.md`](docs/security/incident-simulation.md)
+- [`docs/security/demo-guide.md`](docs/security/demo-guide.md)
+- [`docs/security/submission-summary.md`](docs/security/submission-summary.md)
 - [`docs/keamanan.md`](docs/keamanan.md)
 
 Bukti implementasi tersimpan pada:
