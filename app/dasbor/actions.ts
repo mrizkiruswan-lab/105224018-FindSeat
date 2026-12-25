@@ -5,8 +5,8 @@ import { z } from "zod";
 import { ambilSesi } from "@/lib/dal";
 import { boleh } from "@/lib/otorisasi";
 import { buatItemMilik, hapusItemMilik } from "@/lib/layanan/item";
+import { itemSchema } from "@/lib/validations/item";
 
-const SkemaBuatItem = z.object({});
 const SkemaHapusItem = z.object({
   id: z.cuid(),
 });
@@ -30,9 +30,10 @@ export async function buatItem(
     return { pesan: "Anda tidak diizinkan membuat item." };
   }
 
-  const hasilValidasi = SkemaBuatItem.safeParse(
-    Object.fromEntries(formData.entries()),
-  );
+  const hasilValidasi = itemSchema.safeParse({
+    judul: formData.get("judul"),
+    kategori: formData.get("kategori"),
+  });
 
   if (!hasilValidasi.success) {
     return { pesan: "Data item tidak valid." };

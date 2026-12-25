@@ -1,0 +1,51 @@
+
+> findseat-web@0.3.0 test:integrasi
+> vitest run --project integrasi tests/integrasi/dal-item.test.ts
+
+
+ RUN  v5.1.2 D:/PRAK PEM WEB/TUBES/findseat-web
+
+ ❯ |integrasi| tests/integrasi/dal-item.test.ts (3 tests | 1 failed) 1252ms
+   ❯ DAL Item berdasarkan pemilik (3)
+     × mengembalikan null saat mengambil Item milik pengguna lain 288ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |integrasi| tests/integrasi/dal-item.test.ts > DAL Item berdasarkan pemilik > mengembalikan null saat mengambil 
+Item milik pengguna lain
+AssertionError: expected { …(4) } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "id": "cmy32dstk0003kkwbs6gxqrwy",
+  "judul": "Laptop pengguna dua",
+  "kategori": "Elektronik",
+  "tersedia": true,
+}
+
+ ❯ tests/integrasi/dal-item.test.ts:42:7
+     40|     expect(
+     41|       await ambilItemMilik(pengguna1, itemPengguna2.id),
+     42|     ).toBeNull();
+       |       ^
+     43|   });
+     44|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  21:06:48
+   Duration  2.74s (tests 49%, import 41%, setup 5%, transform 4%)
+
+EXIT_CODE=1

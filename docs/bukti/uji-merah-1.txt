@@ -1,0 +1,58 @@
+
+> findseat-web@0.3.0 test:unit
+> vitest run --project unit
+
+
+ RUN  v5.1.2 D:/PRAK PEM WEB/TUBES/findseat-web
+
+ ❯ |unit| app/dasbor/actions.test.ts (2 tests | 1 failed) 16ms
+   ❯ Server Action buatItem (2)
+     × mengambil pemilik dari sesi meski formulir mengirim pemilikId lain 9ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| app/dasbor/actions.test.ts > Server Action buatItem > mengambil pemilik dari sesi meski formulir 
+mengirim pemilikId lain
+AssertionError: expected "vi.fn()" to be called with arguments: [ …(2) ]
+
+Received:
+
+  1st vi.fn() call:
+
+@@ -1,8 +1,8 @@
+  [
+    {
+-     "id": "pemilik-dari-sesi",
++     "id": "pemilik-dari-form",
+      "peran": "PENGGUNA",
+    },
+    {
+      "judul": "Rak buku",
+      "kategori": "Perlengkapan",
+
+
+Number of calls: 1
+
+ ❯ app/dasbor/actions.test.ts:51:33
+     49|       pesan: "Item berhasil dibuat.",
+     50|     });
+     51|     expect(mocks.buatItemMilik).toHaveBeenCalledWith(sesi, {
+       |                                 ^
+     52|       judul: "Rak buku",
+     53|       kategori: "Perlengkapan",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 18 passed (19)
+   Start at  20:57:55
+   Duration  1.94s (environment 89%, import 8%, transform 2%, tests 1%, worker 1%)
+
+EXIT_CODE=1

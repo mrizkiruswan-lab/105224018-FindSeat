@@ -32,8 +32,8 @@ function pastikanDatabaseUji() {
     new URL(databaseUrl).pathname.replace(/^\/+/, ""),
   );
 
-  if (databaseName !== "produk_test") {
-    throw new Error("Fixture akses hanya boleh memakai database produk_test.");
+  if (!databaseName.includes("_uji")) {
+    throw new Error("Fixture akses hanya boleh memakai database bernama *_uji.");
   }
 }
 

@@ -27,3 +27,12 @@ Rancangan, penegakan pada server, dan bukti pengujian dijelaskan di [dokumentasi
 | A09 Security Logging and Alerting Failures | Login gagal dan akses item ditolak tidak tercatat | Log JSON per kejadian; email tersamar; tanpa password/token/cookie | Tidak direkam | [`a09-sesudah.txt`](bukti/a09-sesudah.txt) |
 
 Rincian lingkungan uji, batas cakupan, hasil, dan risiko residual tersedia di [Dokumen Teknis Modul 11](praktikum/modul-11.md).
+
+## Tindak Lanjut Audit Dependensi Modul 12
+
+Perintah `npm audit --omit=dev --audit-level=high` pada Modul 12 tersimpan di [`audit-modul-12.txt`](bukti/audit-modul-12.txt) dengan `EXIT_CODE=1` dan 4 temuan `high` transitif yang seluruhnya berasal dari paket `prisma`:
+
+- `effect <=3.22.0` (ReDoS pada `Schema.TemplateLiteral`, `GHSA-7589-6fvf-x4pw`) melalui `@prisma/config` — digunakan oleh CLI/konfigurasi Prisma, bukan parser input HTTP pengguna pada runtime aplikasi.
+- `mysql2 <=3.24.6` (SQL injection pada mode `NO_BACKSLASH_ESCAPES`, `GHSA-f763-mv98-7rv9`) sebagai dependensi opsional/transitif `prisma` — FindSeat menggunakan PostgreSQL (`@prisma/adapter-pg`), bukan MySQL.
+
+Temuan ini muncul saat `--omit=dev` karena `prisma` tercantum di `dependencies` pada `package.json`. Perbaikan otomatis `npm audit fix --force` menawarkan pembaruan mayor ke `prisma@8.0.1` (breaking change), sehingga tidak dijalankan pada Modul 12 sesuai aturan praktikum. Pembaruan dependensi rutin selanjutnya dikonfigurasi mingguan melalui [`.github/dependabot.yml`](../.github/dependabot.yml).
