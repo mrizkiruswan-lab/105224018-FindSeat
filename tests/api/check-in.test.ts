@@ -14,6 +14,9 @@ const { POST } = await import("@/app/api/v1/check-ins/route");
 const checkInRoute = await import(
   "@/app/api/v1/check-ins/[checkInId]/route"
 );
+const verifyRoute = await import(
+  "@/app/api/v1/check-ins/[checkInId]/verify/route"
+);
 
 const endpoint = "http://localhost:3000/api/v1/check-ins";
 
@@ -126,6 +129,15 @@ describe("API CheckIn", () => {
       { params: Promise.resolve({ checkInId: String(created.id) }) },
     );
     expect(getResponse?.status).toBe(200);
+
+    const verifyResponse = await verifyRoute.GET(
+      new Request(`${endpoint}/${created.id}/verify`),
+      { params: Promise.resolve({ checkInId: String(created.id) }) },
+    );
+    const verification = await verifyResponse.json();
+    expect(verifyResponse.status).toBe(200);
+    expect(verification.valid).toBe(true);
+    expect(verification.algorithm).toBe("Ed25519");
   });
 
   it("User tidak dapat melihat CheckIn milik User lain", async () => {

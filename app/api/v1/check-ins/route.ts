@@ -9,6 +9,7 @@ import {
   checkInCreateSchema,
   checkInListQuerySchema,
 } from "@/lib/validations/check-in";
+import { protectCheckInReceipt } from "@/lib/crypto/checkin-receipt";
 
 export async function GET(request: Request) {
   const session = await auth();
@@ -130,13 +131,39 @@ export async function POST(request: Request) {
         throw new Error("SEAT_UNAVAILABLE");
       }
 
-      return tx.checkIn.create({
+      const created = await tx.checkIn.create({
         data: {
           seatId: validation.data.seatId,
           userId: user.id,
+          name: "Terenkripsi",
+          email: "terenkripsi@findseat.test",
+        },
+        include: {
+          seat: {
+            include: {
+              venue: {
+                select: { id: true, name: true, slug: true },
+              },
+            },
+          },
+        },
+      });
+
+      const protectedReceipt = protectCheckInReceipt({
+        checkInId: created.id,
+        userId: user.id,
+        seatId: created.seatId,
+        venueId: created.seat.venueId,
+        checkedInAt: created.checkedInAt,
+        personalData: {
           name: user.name,
           email: user.email,
         },
+      });
+
+      return tx.checkIn.update({
+        where: { id: created.id },
+        data: protectedReceipt,
         include: {
           seat: {
             include: {
@@ -168,7 +195,10 @@ export async function POST(request: Request) {
       });
     }
 
-    console.error("CheckIn POST failed");
+    console.error(
+      "CheckIn POST failed",
+      error instanceof Error ? error.message : "UnknownError",
+    );
     return problemResponse({
       title: "Internal Server Error",
       status: 500,

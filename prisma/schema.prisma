@@ -118,6 +118,11 @@ model CheckIn {
   userId       String?
   checkedInAt  DateTime  @default(now())
   checkedOutAt DateTime?
+  signedPayload        String?
+  signature            String?
+  signingKeyId         String?
+  encryptedPersonalData String?
+  encryptionKeyId      String?
 
   seat Seat  @relation(fields: [seatId], references: [id], onDelete: Restrict)
   user User? @relation(fields: [userId], references: [id], onDelete: SetNull)

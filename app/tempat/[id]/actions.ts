@@ -4,6 +4,7 @@
 import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth/authorization";
 import { revalidatePath, revalidateTag } from "next/cache";
+import { protectCheckInReceipt } from "@/lib/crypto/checkin-receipt";
 
 type CheckInInput = {
   seatId: number;
@@ -62,13 +63,26 @@ export async function createCheckIn(data: CheckInInput) {
       }
 
       // Simpan check-in berdasarkan akun yang sedang login
-      await tx.checkIn.create({
+      const created = await tx.checkIn.create({
         data: {
           seatId: data.seatId,
           userId: user.id,
-          name: user.name,
-          email: user.email,
+          name: "Terenkripsi",
+          email: "terenkripsi@findseat.test",
         },
+        include: { seat: true },
+      });
+
+      await tx.checkIn.update({
+        where: { id: created.id },
+        data: protectCheckInReceipt({
+          checkInId: created.id,
+          userId: user.id,
+          seatId: created.seatId,
+          venueId: created.seat.venueId,
+          checkedInAt: created.checkedInAt,
+          personalData: { name: user.name, email: user.email },
+        }),
       });
     });
 

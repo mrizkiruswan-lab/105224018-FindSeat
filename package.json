@@ -10,7 +10,7 @@
     "test": "vitest",
     "test:run": "vitest run",
     "db:test": "dotenv run -f .env.test -- prisma migrate deploy",
-    "test:crypto": "vitest run tests/crypto.test.ts"
+    "test:crypto": "vitest run tests/crypto.test.ts tests/crypto/"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

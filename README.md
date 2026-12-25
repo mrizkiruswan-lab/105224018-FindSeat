@@ -318,6 +318,26 @@ npm run db:test
 
 Pengujian aplikasi juga mencakup pengelolaan Venue dan Seat, integrasi database, check-in, pembatasan penghapusan berdasarkan relasi, dan rollback transaksi.
 
+## Kriptografi Kunci Publik
+
+CheckIn menghasilkan bukti Ed25519 pada sisi server. Payload yang ditandatangani
+berisi `checkInId`, `userId`, `seatId`, `venueId`, dan `checkedInAt`. Name/email
+pengguna dienkripsi AES-256-GCM sebelum penyimpanan dan dicatat dengan
+`signingKeyId` serta `encryptionKeyId`.
+
+Verifikasi tersedia melalui:
+
+```text
+GET /api/v1/check-ins/{checkInId}/verify
+```
+
+Dokumentasi keputusan dan manajemen kunci tersedia pada:
+
+- [`KEPUTUSAN.md`](KEPUTUSAN.md)
+- [`docs/crypto/ALUR_KRIPTOGRAFI.md`](docs/crypto/ALUR_KRIPTOGRAFI.md)
+- [`docs/crypto/MANAJEMEN_KUNCI.md`](docs/crypto/MANAJEMEN_KUNCI.md)
+- [`AI_LOG.md`](AI_LOG.md)
+
 ## Dokumentasi dan Bukti Implementasi
 
 Dokumentasi praktikum dan bukti pengerjaan tersedia pada direktori `docs/praktikum/`.

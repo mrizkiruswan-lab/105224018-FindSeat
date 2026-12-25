@@ -5,18 +5,18 @@ declare module "next-auth" {
   interface Session {
     user: {
       id: string;
-      role: "ADMIN" | "USER";
+      role: "ADMIN" | "PENGGUNA";
     } & DefaultSession["user"];
   }
 
   interface User {
-    role: "ADMIN" | "USER";
+    role: "ADMIN" | "PENGGUNA";
   }
 }
 
 declare module "next-auth/jwt" {
   interface JWT {
     id?: string;
-    role?: "ADMIN" | "USER";
+    role?: "ADMIN" | "PENGGUNA";
   }
 }
