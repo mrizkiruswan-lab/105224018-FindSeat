@@ -117,11 +117,19 @@ Running 9 tests using 1 worker
 | GET `/api/v1/pengguna` | `admin` | `200` (kontrol positif) | `200` | Lulus |
 | Tambah `Item` lewat formulir `/item/baru` lalu cek `/dasbor` | `pengguna1` | Pesan `Item berhasil dibuat.`, judul dan kategori tampil di daftar | Tampil sesuai asersi | Lulus |
 
-### Tangkapan Layar (untuk ditambahkan manual)
+### Tangkapan Layar Bukti
 
-- `<!-- Tambahkan tangkapan layar laporan HTML Playwright di sini -->`
-- `<!-- Tambahkan tangkapan layar hasil npm run test:cakupan atau coverage/index.html di sini -->`
-- `<!-- Tambahkan tangkapan layar hasil CI=1 npm run uji:semua di sini -->`
+1. **Laporan HTML Playwright (`playwright-report/index.html`)**
+
+![Laporan HTML Playwright Modul 12](../bukti/playwright-report-modul-12.png)
+
+2. **Laporan HTML Cakupan v8 (`coverage/index.html`)**
+
+![Laporan HTML Cakupan v8 Modul 12](../bukti/coverage-modul-12.png)
+
+3. **Ringkasan `CI=1 npm run uji:semua`** (dirender apa adanya dari log tersimpan [`docs/bukti/uji-semua-modul-12.txt`](../bukti/uji-semua-modul-12.txt))
+
+![Ringkasan hasil CI=1 npm run uji:semua](../bukti/uji-semua-modul-12.png)
 
 ## 5. Cakupan Kode dan Audit Dependensi
 

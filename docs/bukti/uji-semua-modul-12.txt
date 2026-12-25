@@ -1,0 +1,240 @@
+Duration: 1m8s
+Command exited with code 0.
+
+Command output:
+Database uji aman untuk operasi uji.
+
+> findseat-web@0.3.0 uji:semua
+> npm run lint && tsc --noEmit && npm run db:uji && npm run test:cakupan && npm run e2e
+
+
+> findseat-web@0.3.0 lint
+> eslint
+
+
+D:\PRAK PEM WEB\TUBES\findseat-web\coverage\init.js
+  1:1  warning  Unused eslint-disable directive (no problems were reported)
+
+D:\PRAK PEM WEB\TUBES\findseat-web\coverage\theme.js
+  1:1  warning  Unused eslint-disable directive (no problems were reported)
+
+✖ 2 problems (0 errors, 2 warnings)
+  0 errors and 2 warnings potentially fixable with the `--fix` option.
+
+
+> findseat-web@0.3.0 db:uji
+> dotenv-cli -e .env.test -- tsx scripts/cek-db-uji.ts && dotenv-cli -e .env.test -- prisma migrate reset --force && dotenv-cli -e .env.test -- node --conditions=react-server --import tsx prisma/seed-uji.ts
+
+Database uji aman untuk operasi uji.
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "produk_uji", schema "public" at "localhost:5432"
+
+Applying migration `20261030094629_init_venue_seat`
+Applying migration `20261031062135_add_checkin`
+Applying migration `20261104180515_add_user_role_auth`
+Applying migration `20261105015857_add_user_checkin_relation`
+Applying migration `20261211092504_auth_dan_pemilik`
+Applying migration `20261211160000_auth-dan-pemilik`
+Applying migration `20261215091938_add_item_tersedia`
+Applying migration `20261225100000_add_crypto_receipts`
+Applying migration `20261225135514_add_item_details`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261030094629_init_venue_seat/
+    └─ migration.sql
+  └─ 20261031062135_add_checkin/
+    └─ migration.sql
+  └─ 20261104180515_add_user_role_auth/
+    └─ migration.sql
+  └─ 20261105015857_add_user_checkin_relation/
+    └─ migration.sql
+  └─ 20261211092504_auth_dan_pemilik/
+    └─ migration.sql
+  └─ 20261211160000_auth-dan-pemilik/
+    └─ migration.sql
+  └─ 20261215091938_add_item_tersedia/
+    └─ migration.sql
+  └─ 20261225100000_add_crypto_receipts/
+    └─ migration.sql
+  └─ 20261225135514_add_item_details/
+    └─ migration.sql
+
+Akun dan Item uji berhasil disiapkan.
+
+> findseat-web@0.3.0 test:cakupan
+> vitest run --coverage
+
+
+ RUN  v5.1.2 D:/PRAK PEM WEB/TUBES/findseat-web
+      Coverage enabled with v8
+
+ ✓  unit  lib/otorisasi.test.ts (10 tests) 8ms
+ ✓  unit  app/tempat/[id]/actions.test.ts (8 tests) 9ms
+ ✓  unit  lib/auth/authorization.test.ts (4 tests) 9ms
+ ✓  unit  lib/log-keamanan.test.ts (7 tests) 8ms
+ ✓  unit  lib/dal.test.ts (4 tests) 10ms
+ ✓  unit  app/dasbor/actions.test.ts (2 tests) 7ms
+ ✓  unit  lib/skema.test.ts (7 tests) 7ms
+ ✓  unit  app/(auth)/actions.test.ts (9 tests) 14ms
+ ✓  unit  lib/validations/seat.test.ts (5 tests) 7ms
+ ✓  integrasi  tests/integrasi/dal-item.test.ts (3 tests) 908ms
+   ✓ DAL Item berdasarkan pemilik (3)
+     ✓ hanya mendaftarkan Item milik pemanggil 474ms
+ ✓  integrasi  tests/password.test.ts (5 tests) 577ms
+ ✓  integrasi  tests/auth/injeksi-role.test.ts (1 test) 384ms
+   ✓ injeksi role pada pendaftaran (1)
+     ✓ mengabaikan role ADMIN yang dikirim dari client 380ms
+ ✓  integrasi  tests/api/check-in.test.ts (6 tests) 341ms
+ ✓  integrasi  tests/api/akses-item.test.ts (7 tests) 324ms
+ ✓  integrasi  tests/aksi/hapus-item.test.ts (3 tests) 308ms
+ ✓  integrasi  tests/api/venue.test.ts (8 tests) 233ms
+ ✓  integrasi  tests/api/venue-id.test.ts (6 tests) 265ms
+ ✓  integrasi  tests/eksternal/cuaca.test.ts (4 tests) 144ms
+stderr | tests/api/item-idor.test.ts > PATCH /api/v1/items/[id] > mengembalikan 404 dan membatasi update ke item milik Budi
+{"timestamp":"2026-12-25T14:24:39.803Z","level":"warning","event":"AUTHZ_PRIVILEGE_VIOLATION","source":"authorization","actorId":"u-budi","ip":"REDACTED","requestId":"2ebc00e3-844f-4aa0-9245-17d6fb043e2a","details":{"status":404,"rute":"PATCH /api/v1/items/[id]"}}
+
+ ✓  integrasi  tests/api/item-idor.test.ts (4 tests) 34ms
+ ✓  integrasi  tests/api-validation.test.ts (5 tests) 31ms
+ ✓  integrasi  tests/api/access-control.test.ts (7 tests) 29ms
+ ✓  integrasi  tests/auth/cookie-palsu.test.ts (1 test) 28ms
+ ✓  integrasi  tests/api/cuaca.test.ts (2 tests) 25ms
+ ✓  integrasi  tests/crypto/signing.test.ts (7 tests) 16ms
+stderr | tests/security/detection.test.ts > Security detection scenarios > mendeteksi suspicious input dan menolaknya sebagai pattern berbahaya
+{"timestamp":"2026-12-25T14:24:42.996Z","level":"warning","event":"WEB_SUSPICIOUS_INPUT","source":"web","actorId":"synthetic-user-a","ip":"203.0.113.REDACTED","requestId":"720a48f7-9b24-4413-ab01-a516af25b61d","details":{"payload":"simulated-union-select","synthetic":true}}
+
+ ✓  integrasi  tests/security/detection.test.ts (4 tests) 13ms
+ ✓  integrasi  tests/crypto.test.ts (12 tests) 9ms
+ ✓  integrasi  tests/authorization.test.ts (2 tests) 6ms
+ ✓  integrasi  tests/item-service.test.ts (4 tests) 6ms
+
+ Test Files  28 passed (28)
+      Tests  147 passed (147)
+   Start at  21:24:28
+   Duration  15.20s (environment 54%, import 19%, tests 16%, setup 7%, worker 3%, transform 1%)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   75.06 |    69.91 |   77.46 |   75.81 |                   
+ app/(auth)        |     100 |       90 |     100 |     100 |                   
+  actions.ts       |     100 |       90 |     100 |     100 | 34                
+ app/dasbor        |    87.5 |       75 |     100 |    87.5 |                   
+  actions.ts       |    87.5 |       75 |     100 |    87.5 | 30,39,63          
+ app/tempat/[id]   |     100 |      100 |     100 |     100 |                   
+  actions.ts       |     100 |      100 |     100 |     100 |                   
+ lib               |    43.9 |    84.61 |   46.15 |    43.9 |                   
+  dal.ts           |     100 |      100 |     100 |     100 |                   
+  log-keamanan.ts  |     100 |      100 |     100 |     100 |                   
+  mock-data.ts     |       0 |        0 |       0 |       0 | 8-62              
+  otorisasi.ts     |     100 |       75 |     100 |     100 | 22                
+  test-db.ts       |       0 |      100 |       0 |       0 | 6-32              
+  types.ts         |       0 |        0 |       0 |       0 |                   
+ lib/api           |   93.75 |    91.66 |     100 |   93.75 |                   
+  ...em-details.ts |   93.75 |    91.66 |     100 |   93.75 | 60                
+ lib/auth          |   93.75 |      100 |     100 |   93.75 |                   
+  authorization.ts |     100 |      100 |     100 |     100 |                   
+  ...ord.server.ts |       0 |        0 |       0 |       0 |                   
+  password.ts      |    87.5 |      100 |     100 |    87.5 | 20                
+ lib/crypto        |   72.72 |       50 |      70 |   72.72 |                   
+  ...calization.ts |     100 |      100 |     100 |     100 |                   
+  ...in-receipt.ts |     100 |      100 |     100 |     100 |                   
+  ...management.ts |      25 |      100 |   33.33 |      25 | 17-29             
+  signing.ts       |      75 |       50 |      80 |      75 | 21-25,47,56,100   
+ lib/eksternal     |     100 |       80 |     100 |     100 |                   
+  cuaca.ts         |     100 |       80 |     100 |     100 | 19,46             
+ lib/layanan       |   35.71 |       50 |   57.14 |   38.46 |                   
+  item.ts          |   83.33 |       50 |     100 |   83.33 | 42                
+  venue.ts         |       0 |      100 |       0 |       0 | 5-35              
+ lib/security      |   69.23 |       57 |   85.71 |   70.27 |                   
+  encryption.ts    |      65 |    50.68 |   83.33 |   64.28 | ...83-184,204,226 
+  logging.ts       |   76.78 |    70.58 |   88.88 |      82 | ...13,115,121-138 
+ lib/validations   |     100 |      100 |     100 |     100 |                   
+  check-in.ts      |     100 |      100 |     100 |     100 |                   
+  item.ts          |     100 |      100 |     100 |     100 |                   
+  seat.ts          |     100 |      100 |     100 |     100 |                   
+  venue.ts         |     100 |      100 |     100 |     100 |                   
+-------------------|---------|----------|---------|---------|-------------------
+
+> findseat-web@0.3.0 e2e
+> npm run db:uji && playwright test
+
+
+> findseat-web@0.3.0 db:uji
+> dotenv-cli -e .env.test -- tsx scripts/cek-db-uji.ts && dotenv-cli -e .env.test -- prisma migrate reset --force && dotenv-cli -e .env.test -- node --conditions=react-server --import tsx prisma/seed-uji.ts
+
+Database uji aman untuk operasi uji.
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "produk_uji", schema "public" at "localhost:5432"
+
+Applying migration `20261030094629_init_venue_seat`
+Applying migration `20261031062135_add_checkin`
+Applying migration `20261104180515_add_user_role_auth`
+Applying migration `20261105015857_add_user_checkin_relation`
+Applying migration `20261211092504_auth_dan_pemilik`
+Applying migration `20261211160000_auth-dan-pemilik`
+Applying migration `20261215091938_add_item_tersedia`
+Applying migration `20261225100000_add_crypto_receipts`
+Applying migration `20261225135514_add_item_details`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261030094629_init_venue_seat/
+    └─ migration.sql
+  └─ 20261031062135_add_checkin/
+    └─ migration.sql
+  └─ 20261104180515_add_user_role_auth/
+    └─ migration.sql
+  └─ 20261105015857_add_user_checkin_relation/
+    └─ migration.sql
+  └─ 20261211092504_auth_dan_pemilik/
+    └─ migration.sql
+  └─ 20261211160000_auth-dan-pemilik/
+    └─ migration.sql
+  └─ 20261215091938_add_item_tersedia/
+    └─ migration.sql
+  └─ 20261225100000_add_crypto_receipts/
+    └─ migration.sql
+  └─ 20261225135514_add_item_details/
+    └─ migration.sql
+
+Akun dan Item uji berhasil disiapkan.
+◇ injected env (5) from .env.test
+[WebServer] ⚠ Warning: Next.js ignored package-lock.json in D:\PRAK PEM WEB\TUBES because it is outside the current Git repository (D:\PRAK PEM WEB\TUBES\findseat-web).
+[WebServer]  To use this directory, set `turbopack.root` in your Next.js config.
+[WebServer] 
+[WebServer] cuaca: gagal Error
+[WebServer] ⚠ Warning: Next.js ignored package-lock.json in D:\PRAK PEM WEB\TUBES because it is outside the current Git repository (D:\PRAK PEM WEB\TUBES\findseat-web).
+[WebServer]  To use this directory, set `outputFileTracingRoot` in your Next.js config.
+[WebServer] 
+[WebServer] ⚠ "next start" does not work with "output: standalone" configuration. Use "node .next/standalone/server.js" instead.
+
+Running 9 tests using 1 worker
+
+◇ injected env (0) from .env.test
+[WebServer] {"timestamp":"2026-12-25T14:25:03.710Z","level":"info","event":"AUTH_LOGIN_SUCCEEDED","source":"authentication","actorId":null,"ip":"REDACTED","requestId":"e30a9c2c-bd58-48f5-b718-53a65122b6aa","details":{"email":"p***@uji.local","rute":"/sign-in/email"}}
+  ok 1 [setup] › e2e\auth.setup.ts:20:3 › authenticate pengguna1 (1.4s)
+[WebServer] {"timestamp":"2026-12-25T14:25:04.636Z","level":"info","event":"AUTH_LOGIN_SUCCEEDED","source":"authentication","actorId":null,"ip":"REDACTED","requestId":"021b2ff7-bfcf-4266-9479-4505788a149a","details":{"email":"p***@uji.local","rute":"/sign-in/email"}}
+  ok 2 [setup] › e2e\auth.setup.ts:20:3 › authenticate pengguna2 (467ms)
+[WebServer] {"timestamp":"2026-12-25T14:25:05.122Z","level":"info","event":"AUTH_LOGIN_SUCCEEDED","source":"authentication","actorId":null,"ip":"REDACTED","requestId":"aeb17a3e-2ed4-400b-92d2-9908dd136278","details":{"email":"a***@uji.local","rute":"/sign-in/email"}}
+  ok 3 [setup] › e2e\auth.setup.ts:20:3 › authenticate admin (476ms)
+◇ injected env (0) from .env.test
+  ok 4 [chromium] › e2e\akses.spec.ts:30:1 › GET /item/baru tanpa login dialihkan ke /masuk (324ms)
+  ok 5 [chromium] › e2e\akses.spec.ts:47:1 › POST /api/v1/items tanpa login memberi 401 dan tidak membuat item (246ms)
+  ok 6 [chromium] › e2e\akses.spec.ts:74:3 › akses sebagai pengguna1 › GET /api/v1/pengguna mengembalikan 403 tanpa email (130ms)
+  ok 7 [chromium] › e2e\akses.spec.ts:82:3 › akses sebagai pengguna1 › GET item pengguna2 mengembalikan 404 tanpa judulnya (80ms)
+  ok 8 [chromium] › e2e\akses.spec.ts:93:1 › GET /api/v1/pengguna sebagai admin mengembalikan 200 (16ms)
+  ok 9 [chromium] › e2e\item.spec.ts:6:1 › membuat item melalui formulir dan menampilkannya di katalog (446ms)
+
+  9 passed (17.4s)
