@@ -5,7 +5,8 @@
 - Nama proyek: FindSeat
 - Repository: https://github.com/mrizkiruswan-lab/105224018-FindSeat
 - Tag: sec-0.3
-- Commit hash: BELUM DIBUAT
+- Commit hash implementation: bbe334e
+- Status tag: sec-0.3 BELUM DIBUAT; live Docker/TLS tidak terverifikasi
 - Tanggal pengujian: 2026-12-25
 
 ## Bagian A
