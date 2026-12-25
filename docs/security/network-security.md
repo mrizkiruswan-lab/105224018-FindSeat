@@ -30,24 +30,27 @@ dan port 5432 tidak dipublikasikan.
 Konfigurasi tersedia pada `docker-compose.yml`, `Dockerfile`, dan
 `nginx/conf.d/findseat.conf`.
 
-## Pengujian Port
+## Pengujian Port Lokal
 
 Tanggal: 2026-12-25.
 
-Pengujian awal langsung pada host:
+Setelah Compose dijalankan:
 
 ```text
-nmap -Pn -p 3000,5432 host.docker.internal
-3000/tcp open
-5432/tcp open
+Nginx: 0.0.0.0:80->80/tcp, 0.0.0.0:443->443/tcp
+App published ports: {"3000/tcp":null}
+DB published ports: {"5432/tcp":null}
+Host TCP probe: 80 open, 443 open, 3000 closed, 5432 open
 ```
 
-Hasil ini hanya membuktikan port host pengujian langsung terbuka dan bukan
-hasil deployment segmentasi. Compose disusun untuk menutup publishing port
-3000/5432, tetapi live verification belum dapat diselesaikan karena Docker
-Desktop kemudian tidak dapat start.
+Port 5432 yang terbuka pada host dimiliki proses PostgreSQL Windows, bukan
+container database Compose. Container PostgreSQL sendiri tidak memiliki host
+port binding dan hanya berada pada network internal. Database sehat dan
+delapan migrasi Prisma telah diterapkan.
 
-Status: PARTIAL.
+Status: PASS untuk segmentasi port pada Compose lokal. PostgreSQL host yang
+terpisah dan aturan firewall/domain deployment produksi tetap perlu diperiksa
+sebelum deployment publik.
 
 ## Firewall
 

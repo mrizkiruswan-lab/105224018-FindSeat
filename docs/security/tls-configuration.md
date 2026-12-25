@@ -11,20 +11,28 @@ Nginx dikonfigurasi:
 - Private key disimpan pada `nginx/tls/server.key`, yang diabaikan Git.
 - Sertifikat lokal disimpan pada `nginx/tls/server.crt`, yang diabaikan Git.
 
-## Pengujian yang Dilakukan
+## Pengujian Lokal
 
 - Sertifikat lokal self-signed untuk `localhost` dan `127.0.0.1` berhasil
   dibangkitkan menggunakan OpenSSL pada 2026-12-25.
-- Sertifikat tersebut hanya untuk validasi lokal dan bukan sertifikat publik.
-- Live handshake HTTPS, redirect HTTP, dan pemindaian cipher suite belum
-  dapat diverifikasi karena Docker Desktop gagal start setelah build Compose.
+- Compose berjalan dengan Nginx, aplikasi, dan PostgreSQL; delapan migrasi
+  berhasil diterapkan.
+- `http://localhost/` mengembalikan `301` ke HTTPS dan
+  `https://localhost/` mengembalikan `200`.
+- OpenSSL berhasil menegosiasikan TLS 1.2
+  (`ECDHE-RSA-AES256-GCM-SHA384`) dan TLS 1.3
+  (`TLS_AES_256_GCM_SHA384`).
+- `curl -k` digunakan karena sertifikat self-signed; verifikasi kepercayaan
+  sertifikat publik tidak berlaku untuk sertifikat lokal ini.
+- Sertifikat lokal bukan sertifikat produksi.
 
-Perintah deployment yang direncanakan:
+Perintah verifikasi lokal:
 
 ```bash
-docker compose --env-file .env.compose.example up -d --build
-openssl s_client -connect localhost:443 -servername localhost -tls1_2
-openssl s_client -connect localhost:443 -servername localhost -tls1_3
+docker compose up --build -d
+curl -I http://localhost/
+curl -k -I https://localhost/
 ```
 
-Status: PARTIAL — konfigurasi tersedia, live TLS NOT TESTED/terbatas.
+Status: PASS untuk TLS lokal; domain publik, sertifikat tepercaya, dan
+konfigurasi firewall deployment produksi belum diverifikasi.

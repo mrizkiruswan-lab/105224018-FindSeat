@@ -1,0 +1,24 @@
+Date: 2026-12-25
+Environment: local Docker Desktop / Docker Compose
+
+Container checks:
+- PostgreSQL healthy
+- Application running
+- Nginx running
+- Prisma migrations applied: 8
+
+HTTP/TLS/API checks:
+- GET http://localhost/ -> 301 https://localhost/
+- GET https://localhost/ -> 200 (curl -k; local self-signed certificate)
+- GET https://localhost/api/v1/venues -> 200
+- API response: {"data":[],"meta":{"page":1,"limit":10,"total":0,"totalPages":0}}
+
+Port checks:
+- Nginx publishes host ports 80 and 443
+- Application port 3000 has no host binding
+- Compose database port 5432 has no host binding
+- Host TCP probe: 80 open, 443 open, 3000 closed, 5432 open
+- The host's port 5432 belongs to a separate Windows PostgreSQL process
+
+This verifies the local Compose network configuration only. It does not verify
+external firewall rules, a public domain, or a publicly trusted TLS certificate.

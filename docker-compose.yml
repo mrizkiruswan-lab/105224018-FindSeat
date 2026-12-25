@@ -31,6 +31,21 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: migration
+    environment:
+      DATABASE_URL: postgresql://findseat:${COMPOSE_POSTGRES_PASSWORD}@db:5432/findseat
+    networks:
+      - internal
+    depends_on:
+      db:
+        condition: service_healthy
 
   db:
     image: postgres:18-alpine
@@ -40,7 +55,7 @@ services:
       POSTGRES_USER: findseat
       POSTGRES_PASSWORD: ${COMPOSE_POSTGRES_PASSWORD}
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      - postgres-data:/var/lib/postgresql
     networks:
       - internal
     healthcheck:

@@ -3,5 +3,13 @@ Method: Generate a 30-day RSA 2048 SHA-256 self-signed certificate for localhost
 SAN: DNS:localhost, IP:127.0.0.1
 Status: certificate generation succeeded
 
-Live TLS handshake, HTTP redirect, and cipher scan were not completed because
-the Docker Compose deployment engine stopped before Nginx could be launched.
+Live local Compose checks:
+- HTTP localhost returned 301 with redirect to https://localhost/
+- HTTPS localhost returned 200 using curl -k
+- OpenSSL negotiated TLSv1.2 with ECDHE-RSA-AES256-GCM-SHA384
+- OpenSSL negotiated TLSv1.3 with TLS_AES_256_GCM_SHA384
+- OpenSSL reported the expected self-signed certificate trust warning
+
+The local certificate is not trusted by public clients and is not suitable for
+production. Public domain, certificate-chain, and firewall verification remain
+out of scope for this local handshake test.
