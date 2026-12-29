@@ -1,21 +1,21 @@
 import type { Metadata } from "next";
-import { Montserrat, Lato } from "next/font/google";
+import { Plus_Jakarta_Sans, DM_Sans } from "next/font/google";
 import "./globals.css";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import WebVitalsReporter from "@/components/WebVitalsReporter";
 
-const montserrat = Montserrat({
+const headingFont = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["600", "700", "800"],
-  variable: "--font-montserrat",
+  variable: "--font-heading",
   display: "swap",
 });
 
-const lato = Lato({
+const bodyFont = DM_Sans({
   subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-lato",
+  weight: ["400", "500", "700"],
+  variable: "--font-body",
   display: "swap",
 });
 
@@ -31,7 +31,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={`${montserrat.variable} ${lato.variable}`}>
+    <html lang="id" className={`${headingFont.variable} ${bodyFont.variable}`}>
       <body className="bg-[#fafafa] text-[#272727] antialiased">
         <WebVitalsReporter />
         <a

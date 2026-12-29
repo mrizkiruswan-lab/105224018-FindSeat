@@ -14,7 +14,7 @@ function VenueCard({ venue }: VenueCardProps) {
 
   return (
     <article className="tilt-card-3d flex h-full flex-col overflow-hidden rounded-3xl border border-[#e4e4e4] bg-white hover:border-[#1a1a1a]">
-      <div className="relative aspect-[4/3] w-full bg-[#e4e4e4]">
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#e4e4e4]">
         <Image
           src={imageSrc}
           alt={`Suasana kursi dan ruangan di ${venue.name}`}

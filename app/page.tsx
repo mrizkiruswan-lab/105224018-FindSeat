@@ -249,7 +249,7 @@ export default function Home() {
                 key={venue.name}
                 className="tilt-card-3d overflow-hidden rounded-3xl border border-[#e4e4e4] bg-white"
               >
-                <div className="relative aspect-[4/3] w-full bg-[#e4e4e4]">
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#e4e4e4]">
                   <Image
                     src={venue.image}
                     alt={`Suasana kursi dan ruangan di ${venue.name}`}

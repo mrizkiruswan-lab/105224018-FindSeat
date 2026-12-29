@@ -81,7 +81,7 @@ export default async function KartuCuaca() {
         </div>
       </div>
 
-      <p className="shrink-0 font-[var(--font-montserrat)] text-3xl font-bold tabular-nums text-[#c6ef2e]">
+      <p className="shrink-0 font-[var(--font-heading)] text-3xl font-bold tabular-nums text-[#c6ef2e]">
         {cuaca.suhuC}°C
       </p>
     </div>
