@@ -195,6 +195,7 @@ export default async function CheckInReceiptPage({
       <div className="mt-6">
         <CheckInStatusControls
           checkInId={checkIn.id}
+          isAdmin={sessionUser.role === "ADMIN"}
           isCheckedOut={isCheckedOut}
           leaveExpiresAt={leaveExpiresAt ? leaveExpiresAt.toISOString() : null}
           autoRejected={autoRejected}

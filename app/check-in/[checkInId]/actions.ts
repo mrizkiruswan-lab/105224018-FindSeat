@@ -25,24 +25,25 @@ export async function startTemporaryLeave(
   checkInId: number,
 ): Promise<LeaveActionResult> {
   const sessionUser = await requireAuth();
+  if (sessionUser.role !== "ADMIN") {
+    return {
+      success: false,
+      message: "Hanya admin yang dapat melakukan scan check-out sementara.",
+    };
+  }
   const parsedId = checkInIdSchema.safeParse(checkInId);
 
   if (!parsedId.success) {
     return { success: false, message: "ID Check-in tidak valid." };
   }
 
-  const where =
-    sessionUser.role === "ADMIN"
-      ? { id: parsedId.data }
-      : { id: parsedId.data, userId: sessionUser.id };
-
   try {
     const now = new Date();
     const expiresAt = new Date(now.getTime() + MAX_LEAVE_DURATION_MS);
 
     await prisma.$transaction(async (tx) => {
-      const checkIn = await tx.checkIn.findFirst({
-        where,
+      const checkIn = await tx.checkIn.findUnique({
+        where: { id: parsedId.data },
         select: { id: true, seatId: true, checkedOutAt: true, leftAt: true },
       });
 
@@ -105,23 +106,24 @@ export async function returnFromTemporaryLeave(
   checkInId: number,
 ): Promise<LeaveActionResult> {
   const sessionUser = await requireAuth();
+  if (sessionUser.role !== "ADMIN") {
+    return {
+      success: false,
+      message: "Hanya admin yang dapat melakukan scan masuk kembali.",
+    };
+  }
   const parsedId = checkInIdSchema.safeParse(checkInId);
 
   if (!parsedId.success) {
     return { success: false, message: "ID Check-in tidak valid." };
   }
 
-  const where =
-    sessionUser.role === "ADMIN"
-      ? { id: parsedId.data }
-      : { id: parsedId.data, userId: sessionUser.id };
-
   try {
     const now = new Date();
 
     const outcome = await prisma.$transaction(async (tx) => {
-      const checkIn = await tx.checkIn.findFirst({
-        where,
+      const checkIn = await tx.checkIn.findUnique({
+        where: { id: parsedId.data },
         select: {
           id: true,
           seatId: true,
@@ -212,23 +214,24 @@ export async function finishCheckOut(
   checkInId: number,
 ): Promise<LeaveActionResult> {
   const sessionUser = await requireAuth();
+  if (sessionUser.role !== "ADMIN") {
+    return {
+      success: false,
+      message: "Hanya admin yang dapat menyelesaikan check-out.",
+    };
+  }
   const parsedId = checkInIdSchema.safeParse(checkInId);
 
   if (!parsedId.success) {
     return { success: false, message: "ID Check-in tidak valid." };
   }
 
-  const where =
-    sessionUser.role === "ADMIN"
-      ? { id: parsedId.data }
-      : { id: parsedId.data, userId: sessionUser.id };
-
   try {
     const now = new Date();
 
     await prisma.$transaction(async (tx) => {
-      const checkIn = await tx.checkIn.findFirst({
-        where,
+      const checkIn = await tx.checkIn.findUnique({
+        where: { id: parsedId.data },
         select: { id: true, seatId: true, checkedOutAt: true },
       });
 

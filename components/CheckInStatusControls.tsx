@@ -10,6 +10,7 @@ import {
 
 type CheckInStatusControlsProps = {
   checkInId: number;
+  isAdmin: boolean;
   isCheckedOut: boolean;
   leaveExpiresAt: string | null;
   autoRejected?: boolean;
@@ -24,6 +25,7 @@ function formatRemaining(ms: number): string {
 
 export default function CheckInStatusControls({
   checkInId,
+  isAdmin,
   isCheckedOut,
   leaveExpiresAt,
   autoRejected = false,
@@ -148,7 +150,7 @@ export default function CheckInStatusControls({
         </div>
       )}
 
-      {!isCheckedOut && (
+      {!isCheckedOut && isAdmin && (
         <div className="mt-5 flex flex-col gap-3 sm:flex-row">
           {!isOnLeave ? (
             <>
@@ -191,6 +193,13 @@ export default function CheckInStatusControls({
             </button>
           )}
         </div>
+      )}
+
+      {!isCheckedOut && !isAdmin && (
+        <p className="mt-4 rounded-xl bg-[#f7faf8] p-3 text-sm text-[#61736d]">
+          Tunjukkan QR code ini kepada <strong>Admin / Pengawas</strong> untuk
+          melakukan check-out sementara, masuk kembali, atau selesai check-out.
+        </p>
       )}
 
       {isCheckedOut && !autoRejected && (
