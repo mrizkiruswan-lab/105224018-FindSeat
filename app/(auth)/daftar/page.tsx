@@ -12,10 +12,12 @@ export default async function HalamanDaftar() {
   }
 
   return (
-    <section className="mx-auto my-12 w-full max-w-lg rounded-2xl border border-[#dce8e2] bg-white p-8 shadow-sm">
+    <section className="mx-auto my-12 w-full max-w-lg rounded-3xl border border-[#e4e4e4] bg-white p-8">
       <div className="mb-7 text-center">
-        <h1 className="text-3xl font-bold text-[#163b32]">Buat akun FindSeat</h1>
-        <p className="mt-2 text-gray-600">
+        <h1 className="text-3xl font-bold tracking-tight text-[#1a1a1a]">
+          Buat akun FindSeat
+        </h1>
+        <p className="mt-2 text-[#5f5f5f]">
           Daftar untuk mulai menemukan tempat duduk.
         </p>
       </div>

@@ -5,7 +5,7 @@ export default function TombolKeluar() {
     <form action={keluar}>
       <button
         type="submit"
-        className="rounded-xl bg-red-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-red-700"
+        className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/30 px-5 py-2 text-sm font-semibold text-white transition hover:border-[#c6ef2e] hover:text-[#c6ef2e]"
       >
         Keluar
       </button>

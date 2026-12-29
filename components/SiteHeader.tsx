@@ -6,38 +6,41 @@ import HeaderAuth from "@/components/HeaderAuth";
 
 export default function SiteHeader() {
   return (
-    <header className="sticky top-0 z-50 border-b border-[#dce8e2] bg-white">
-      <div className="mx-auto flex min-h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-50 border-b border-white/10 bg-[#1a1a1a]/95 backdrop-blur-md">
+      <div className="mx-auto flex min-h-20 max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:flex-nowrap sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="flex items-center gap-3 rounded-lg"
+          className="flex shrink-0 items-center gap-3 rounded-lg"
           aria-label="FindSeat, halaman beranda"
         >
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#147d64] text-2xl text-white">
+          <span
+            aria-hidden="true"
+            className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#c6ef2e] text-xl font-extrabold text-[#1a1a1a]"
+          >
             F
           </span>
 
           <span>
-            <span className="block text-xl font-bold text-[#163b32]">
+            <span className="block font-[var(--font-montserrat)] text-lg font-bold tracking-tight text-white sm:text-xl">
               FindSeat
             </span>
-            <span className="block text-sm text-[#61736d]">
+            <span className="block text-xs text-[#d4d4d4] sm:text-sm">
               Temukan tempat dudukmu
             </span>
           </span>
         </Link>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <Suspense
             fallback={
               <nav aria-label="Navigasi utama" className="flex gap-2 sm:gap-4">
-                <Link href="/" className="rounded-xl px-3 py-3 text-sm">
+                <Link href="/" className="rounded-full px-3 py-2 text-sm text-white">
                   Beranda
                 </Link>
-                <Link href="/tempat" className="rounded-xl px-3 py-3 text-sm">
+                <Link href="/tempat" className="rounded-full px-3 py-2 text-sm text-white">
                   Cari Tempat
                 </Link>
-                <Link href="/tentang" className="rounded-xl px-3 py-3 text-sm">
+                <Link href="/tentang" className="rounded-full px-3 py-2 text-sm text-white">
                   Tentang
                 </Link>
               </nav>
@@ -46,7 +49,7 @@ export default function SiteHeader() {
             <TautanNav />
           </Suspense>
 
-          {<HeaderAuth /> }
+          <HeaderAuth />
         </div>
       </div>
     </header>

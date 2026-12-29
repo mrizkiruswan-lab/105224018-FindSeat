@@ -26,17 +26,26 @@ const {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  mocks.requireAuth.mockResolvedValue({ id: "user-1", role: "PENGGUNA" });
+  mocks.requireAuth.mockResolvedValue({ id: "admin-1", role: "ADMIN" });
 });
 
 describe("Temporary leave & QR return actions", () => {
+  it("menolak pengguna biasa (bukan ADMIN) pada seluruh aksi scan", async () => {
+    mocks.requireAuth.mockResolvedValue({ id: "user-1", role: "PENGGUNA" });
+
+    expect((await startTemporaryLeave(7)).success).toBe(false);
+    expect((await returnFromTemporaryLeave(7)).success).toBe(false);
+    expect((await finishCheckOut(7)).success).toBe(false);
+    expect(mocks.transaction).not.toHaveBeenCalled();
+  });
+
   it("startTemporaryLeave menandai kursi ditinggalkan dengan batas 1 jam", async () => {
     const checkInUpdate = vi.fn().mockResolvedValue({});
     const seatUpdate = vi.fn().mockResolvedValue({});
     mocks.transaction.mockImplementation(async (callback) =>
       callback({
         checkIn: {
-          findFirst: vi.fn().mockResolvedValue({
+          findUnique: vi.fn().mockResolvedValue({
             id: 7,
             seatId: 12,
             checkedOutAt: null,
@@ -70,7 +79,7 @@ describe("Temporary leave & QR return actions", () => {
     mocks.transaction.mockImplementation(async (callback) =>
       callback({
         checkIn: {
-          findFirst: vi.fn().mockResolvedValue({
+          findUnique: vi.fn().mockResolvedValue({
             id: 7,
             seatId: 12,
             checkedOutAt: null,
@@ -102,7 +111,7 @@ describe("Temporary leave & QR return actions", () => {
     mocks.transaction.mockImplementation(async (callback) =>
       callback({
         checkIn: {
-          findFirst: vi.fn().mockResolvedValue({
+          findUnique: vi.fn().mockResolvedValue({
             id: 7,
             seatId: 12,
             checkedOutAt: null,
@@ -132,7 +141,7 @@ describe("Temporary leave & QR return actions", () => {
     mocks.transaction.mockImplementation(async (callback) =>
       callback({
         checkIn: {
-          findFirst: vi.fn().mockResolvedValue({
+          findUnique: vi.fn().mockResolvedValue({
             id: 7,
             seatId: 12,
             checkedOutAt: null,

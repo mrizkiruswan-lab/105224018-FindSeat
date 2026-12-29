@@ -31,10 +31,10 @@ export default function TautanNav() {
             key={link.href}
             href={link.href}
             aria-current={active ? "page" : undefined}
-            className={`rounded-xl px-3 py-3 text-sm font-semibold transition sm:px-4 ${
+            className={`inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm font-semibold transition ${
               active
-                ? "bg-[#e5f4ed] text-[#163b32]"
-                : "text-[#163b32] hover:bg-[#f1f7f3]"
+                ? "bg-[#c6ef2e] text-[#1a1a1a]"
+                : "text-white hover:bg-white/10"
             }`}
           >
             {link.label}

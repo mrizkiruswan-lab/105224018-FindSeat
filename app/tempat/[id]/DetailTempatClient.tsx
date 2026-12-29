@@ -4,7 +4,6 @@
 import { useCallback, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import SeatMap from "@/components/SeatMap";
-import StatusBadge from "@/components/StatusBadge";
 import type { SeatStatus } from "@/lib/types";
 
 const CheckInForm = dynamic(() => import("@/components/CheckInForm"), {
@@ -50,11 +49,17 @@ export default function DetailTempatClient({
     [venue.seats, selectedSeatId]
   );
 
-  const availableCount = useMemo(
-    () =>
-      venue.seats.filter((seat) => seat.status === "tersedia").length,
-    [venue.seats]
-  );
+  const seatCounts = useMemo(() => {
+    let available = 0;
+    let occupied = 0;
+    let temporary = 0;
+    for (const seat of venue.seats) {
+      if (seat.status === "tersedia") available += 1;
+      else if (seat.status === "digunakan") occupied += 1;
+      else temporary += 1;
+    }
+    return { available, occupied, temporary };
+  }, [venue.seats]);
 
   const handleSeatSelect = useCallback(
     (seatId: string) => {
@@ -70,60 +75,62 @@ export default function DetailTempatClient({
   );
 
   return (
-    <main className="min-h-screen bg-[#f5faf7] px-4 py-8 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#fafafa] px-4 py-10 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
         <section className="mb-8">
-          <p className="mb-3 text-sm font-bold uppercase tracking-widest text-[#147d64]">
+          <span className="inline-flex rounded-full bg-[#eaff9d] px-3 py-1 text-xs font-bold text-[#1f2910]">
             {venue.category}
-          </p>
+          </span>
 
-          <h1 className="text-3xl font-bold text-[#163b32] sm:text-4xl">
+          <h1 className="mt-4 text-3xl font-bold tracking-tight text-[#1a1a1a] sm:text-4xl">
             {venue.name}
           </h1>
 
-          <p className="mt-3 text-lg text-[#61736d]">
+          <p className="mt-2 text-lg text-[#5f5f5f]">
             {venue.location}
           </p>
 
-          <p className="mt-4 max-w-3xl leading-7 text-[#61736d]">
+          <p className="mt-4 max-w-3xl leading-7 text-[#5f5f5f]">
             {venue.description}
           </p>
         </section>
 
-        <section className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-3">
-          <div className="rounded-2xl border border-[#dce8e2] bg-white p-6">
-            <p className="text-sm text-[#61736d]">Total kursi</p>
-            <p className="mt-2 text-3xl font-bold text-[#163b32]">
+        <section className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="rounded-3xl border border-[#e4e4e4] bg-white p-6">
+            <p className="text-sm text-[#5f5f5f]">Total kursi</p>
+            <p className="mt-2 text-3xl font-bold tabular-nums text-[#1a1a1a]">
               {venue.totalSeats}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#dce8e2] bg-white p-6">
-            <p className="text-sm text-[#61736d]">Kursi tersedia</p>
-            <p className="mt-2 text-3xl font-bold text-[#147d64]">
-              {availableCount}
+          <div className="rounded-3xl border border-[#1a1a1a] bg-[#1a1a1a] p-6 text-white">
+            <p className="text-sm text-[#d4d4d4]">Kursi tersedia</p>
+            <p className="mt-2 text-3xl font-bold tabular-nums text-[#c6ef2e]">
+              {seatCounts.available}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#dce8e2] bg-white p-6">
-            <p className="text-sm text-[#61736d]">Contoh status</p>
-            <div className="mt-3">
-              <StatusBadge status="tersedia" />
-            </div>
-            <p className="mt-2 text-sm text-[#61736d]">
-              Status kursi dibaca dari database.
+          <div className="rounded-3xl border border-[#e4e4e4] bg-white p-6">
+            <p className="text-sm text-[#5f5f5f]">
+              Digunakan / ditinggalkan
+            </p>
+            <p className="mt-2 text-3xl font-bold tabular-nums text-[#1a1a1a]">
+              {seatCounts.occupied}{" "}
+              <span className="text-base font-medium text-[#5f5f5f]">
+                / {seatCounts.temporary}
+              </span>
             </p>
           </div>
         </section>
 
         <section className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-          <div className="rounded-2xl border border-[#dce8e2] bg-white p-5 sm:p-6 lg:col-span-7">
-            <h2 className="text-xl font-bold text-[#163b32]">
+          <div className="rounded-3xl border border-[#e4e4e4] bg-white p-5 sm:p-6 lg:col-span-7">
+            <h2 className="text-xl font-bold text-[#1a1a1a]">
               Denah tempat duduk
             </h2>
 
-            <p className="mt-2 text-[#61736d]">
-              Pilih kursi hijau yang ingin digunakan.
+            <p className="mt-2 text-[#5f5f5f]">
+              Pilih kursi yang tersedia untuk melanjutkan proses check-in.
             </p>
 
             <div className="mt-6">
@@ -132,23 +139,6 @@ export default function DetailTempatClient({
                 selectedSeatId={selectedSeatId}
                 onSelect={handleSeatSelect}
               />
-            </div>
-
-            <div className="mt-6 flex flex-wrap gap-4 text-sm">
-              <div className="flex items-center gap-2">
-                <span className="h-4 w-4 rounded border border-green-300 bg-green-100" />
-                <span className="text-[#61736d]">Tersedia</span>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className="h-4 w-4 rounded border border-red-300 bg-red-100" />
-                <span className="text-[#61736d]">Digunakan</span>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className="h-4 w-4 rounded border border-amber-300 bg-amber-100" />
-                <span className="text-[#61736d]">Ditinggalkan</span>
-              </div>
             </div>
           </div>
 
@@ -160,29 +150,30 @@ export default function DetailTempatClient({
                 venueName={venue.name}
               />
             ) : (
-              <div className="rounded-2xl border border-dashed border-[#cbded4] bg-white/50 p-6">
-                <h2 className="font-bold text-[#163b32]">
+              <div className="rounded-3xl border border-dashed border-[#d0d0d0] bg-white p-6">
+                <h2 className="font-bold text-[#1a1a1a]">
                   Belum ada kursi dipilih
                 </h2>
-                <p className="mt-2 leading-6 text-[#61736d]">
+                <p className="mt-2 leading-6 text-[#5f5f5f]">
                   Pilih kursi yang tersedia pada denah untuk melanjutkan
                   proses check-in.
                 </p>
               </div>
             )}
 
-            <div className="rounded-2xl border border-[#dce8e2] bg-[#edf7f2] p-5">
-              <h3 className="font-bold text-[#163b32]">
+            <div className="rounded-3xl border border-[#e4e4e4] bg-[#f2f2f2] p-5">
+              <h3 className="font-bold text-[#1a1a1a]">
                 Informasi penggunaan kursi
               </h3>
-              <p className="mt-2 text-sm leading-6 text-[#61736d]">
-                Setelah check-in berhasil, status kursi akan berubah
-                menjadi digunakan dan data check-in tersimpan di database.
+              <p className="mt-2 text-sm leading-6 text-[#5f5f5f]">
+                Setelah check-in berhasil, status kursi berubah menjadi
+                digunakan dan QR code bukti check-in langsung ditampilkan untuk
+                dipindai oleh pengawas.
               </p>
             </div>
           </div>
         </section>
       </div>
-    </main>
+    </div>
   );
 }

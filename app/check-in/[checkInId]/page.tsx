@@ -128,19 +128,19 @@ export default async function CheckInReceiptPage({
 
   return (
     <section className="mx-auto max-w-2xl px-4 py-12 sm:px-6 lg:px-8">
-      <p className="text-sm font-bold uppercase tracking-widest text-[#147d64]">
+      <p className="text-xs font-bold uppercase tracking-wider text-[#5f5f5f]">
         Bukti Check-in
       </p>
 
-      <h1 className="mt-2 text-3xl font-bold text-[#163b32]">
+      <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#1a1a1a]">
         Check-in #{checkIn.id}
       </h1>
 
-      <p className="mt-2 text-[#61736d]">
+      <p className="mt-2 text-[#5f5f5f]">
         {checkIn.seat.venue.name} · {checkIn.seat.venue.location}
       </p>
 
-      <div className="mt-6 rounded-2xl border border-[#dce8e2] bg-white p-6">
+      <div className="mt-6 rounded-3xl border border-[#e4e4e4] bg-white p-6">
         <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <dt className="text-xs font-semibold uppercase tracking-wide text-[#61736d]">
@@ -195,6 +195,7 @@ export default async function CheckInReceiptPage({
       <div className="mt-6">
         <CheckInStatusControls
           checkInId={checkIn.id}
+          isAdmin={sessionUser.role === "ADMIN"}
           isCheckedOut={isCheckedOut}
           leaveExpiresAt={leaveExpiresAt ? leaveExpiresAt.toISOString() : null}
           autoRejected={autoRejected}

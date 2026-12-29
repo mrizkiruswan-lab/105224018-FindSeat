@@ -71,27 +71,27 @@ export default function CheckInQRCode({
   return (
     <div
       role="status"
-      className="rounded-2xl border border-[#a9d8c2] bg-white p-5 sm:p-6"
+      className="rounded-3xl border border-[#e4e4e4] bg-white p-5 sm:p-6"
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-[#147d64]">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#5f5f5f]">
             Check-in berhasil
           </p>
-          <h2 className="mt-1 text-xl font-bold text-[#163b32]">
+          <h2 className="mt-1 text-xl font-bold text-[#1a1a1a]">
             QR Code Kursi {String(seatNumber).padStart(2, "0")}
           </h2>
         </div>
-        <span className="rounded-full bg-[#e5f4ed] px-3 py-1 text-xs font-semibold text-[#0b5b49]">
+        <span className="rounded-full bg-[#1a1a1a] px-3 py-1 text-xs font-bold tabular-nums text-[#c6ef2e]">
           #{checkInId}
         </span>
       </div>
 
-      <p className="mt-2 text-sm text-[#61736d]">
+      <p className="mt-2 text-sm text-[#5f5f5f]">
         {venueName} · {formattedTime} WIB
       </p>
 
-      <div className="mt-5 flex justify-center rounded-2xl border border-[#dce8e2] bg-[#f7faf8] p-4">
+      <div className="mt-5 flex justify-center rounded-2xl border border-[#e4e4e4] bg-[#f2f2f2] p-4">
         {qrDataUrl ? (
           // data: URL dihasilkan lokal di browser oleh library qrcode (tanpa request eksternal).
           // eslint-disable-next-line @next/next/no-img-element
@@ -109,12 +109,12 @@ export default function CheckInQRCode({
         ) : (
           <div
             aria-label="Membuat QR Code"
-            className="h-60 w-60 animate-pulse rounded-xl bg-[#dce8e2]"
+            className="h-60 w-60 animate-pulse rounded-xl bg-[#e4e4e4]"
           />
         )}
       </div>
 
-      <p className="mt-4 text-center text-xs leading-5 text-[#61736d]">
+      <p className="mt-4 text-center text-xs leading-5 text-[#5f5f5f]">
         Pindai QR code ini untuk membuka bukti check-in terverifikasi
         tanda tangan digital Ed25519.
       </p>
@@ -124,14 +124,14 @@ export default function CheckInQRCode({
           type="button"
           onClick={handleDownload}
           disabled={!qrDataUrl}
-          className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-[#147d64] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0b5b49] disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-[#c6ef2e] px-5 py-2.5 text-sm font-bold text-[#1a1a1a] transition hover:bg-[#b5dd22] disabled:cursor-not-allowed disabled:opacity-60"
         >
           Unduh QR (PNG)
         </button>
 
         <Link
           href={receiptPath}
-          className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border border-[#147d64] px-4 py-2.5 text-sm font-semibold text-[#147d64] transition hover:bg-[#f1f7f3]"
+          className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border border-[#1a1a1a] px-5 py-2.5 text-sm font-bold text-[#1a1a1a] transition hover:bg-[#1a1a1a] hover:text-[#c6ef2e]"
         >
           Lihat Bukti
         </Link>
@@ -141,7 +141,7 @@ export default function CheckInQRCode({
         <button
           type="button"
           onClick={onReset}
-          className="mt-3 min-h-10 w-full rounded-xl text-sm font-medium text-[#61736d] transition hover:bg-[#f7faf8] hover:text-[#163b32]"
+          className="mt-3 min-h-10 w-full rounded-full text-sm font-medium text-[#5f5f5f] transition hover:bg-[#f2f2f2] hover:text-[#1a1a1a]"
         >
           Tutup QR Code
         </button>
