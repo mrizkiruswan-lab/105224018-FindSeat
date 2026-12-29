@@ -3,20 +3,38 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import dynamic from "next/dynamic";
 import {
   checkInSchema,
   type CheckInFormData,
 } from "@/schema/check-in";
-import { createCheckIn } from "@/app/tempat/[id]/actions";
+import {
+  createCheckIn,
+  type CheckInReceiptSummary,
+} from "@/app/tempat/[id]/actions";
+
+const CheckInQRCode = dynamic(() => import("@/components/CheckInQRCode"), {
+  ssr: false,
+  loading: () => (
+    <div
+      role="status"
+      className="rounded-2xl border border-[#a9d8c2] bg-white p-5 sm:p-6"
+    >
+      <p className="text-sm text-[#61736d]">Membuat QR Code check-in…</p>
+    </div>
+  ),
+});
 
 type CheckInFormProps = {
   seatId: number;
   seatNumber: number;
+  venueName?: string;
 };
 
 export default function CheckInForm({
   seatId,
   seatNumber,
+  venueName,
 }: CheckInFormProps) {
   const router = useRouter();
 
@@ -28,6 +46,7 @@ export default function CheckInForm({
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [receipt, setReceipt] = useState<CheckInReceiptSummary | null>(null);
 
   async function handleSubmit(
     event: React.FormEvent<HTMLFormElement>
@@ -68,6 +87,9 @@ export default function CheckInForm({
       if (result.success) {
         setName("");
         setEmail("");
+        if (result.receipt) {
+          setReceipt(result.receipt);
+        }
         router.refresh();
       }
     } catch {
@@ -76,6 +98,22 @@ export default function CheckInForm({
     } finally {
       setIsSubmitting(false);
     }
+  }
+
+  if (receipt) {
+    return (
+      <CheckInQRCode
+        checkInId={receipt.checkInId}
+        seatNumber={receipt.seatNumber || seatNumber}
+        venueName={receipt.venueName || venueName || "FindSeat"}
+        checkedInAt={receipt.checkedInAt}
+        onReset={() => {
+          setReceipt(null);
+          setMessage("");
+          setIsSuccess(false);
+        }}
+      />
+    );
   }
 
   return (

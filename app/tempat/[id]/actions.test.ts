@@ -85,7 +85,11 @@ describe("Server Action createCheckIn", () => {
       id: 42,
       seatId: 10,
       checkedInAt,
-      seat: { venueId: 3 },
+      seat: {
+        venueId: 3,
+        number: 12,
+        venue: { name: "Perpustakaan Kampus", slug: "perpustakaan-kampus" },
+      },
     });
     const checkInUpdate = vi.fn().mockResolvedValue({ id: 42 });
 
@@ -110,6 +114,13 @@ describe("Server Action createCheckIn", () => {
     ).toEqual({
       success: true,
       message: "Check-in berhasil dan data tersimpan ke database.",
+      receipt: {
+        checkInId: 42,
+        seatNumber: 12,
+        venueName: "Perpustakaan Kampus",
+        venueSlug: "perpustakaan-kampus",
+        checkedInAt: checkedInAt.toISOString(),
+      },
     });
     expect(checkInCreate).toHaveBeenCalledWith({
       data: {
@@ -118,7 +129,18 @@ describe("Server Action createCheckIn", () => {
         name: "Terenkripsi",
         email: "terenkripsi@findseat.test",
       },
-      include: { seat: true },
+      include: {
+        seat: {
+          include: {
+            venue: {
+              select: {
+                name: true,
+                slug: true,
+              },
+            },
+          },
+        },
+      },
     });
     expect(mocks.protectCheckInReceipt).toHaveBeenCalledWith({
       checkInId: 42,
