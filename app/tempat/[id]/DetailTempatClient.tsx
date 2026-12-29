@@ -31,6 +31,7 @@ type VenueDetail = {
     id: string;
     number: number;
     status: SeatStatus;
+    leaveExpiresAt?: string | null;
   }[];
 };
 
@@ -156,6 +157,7 @@ export default function DetailTempatClient({
               <CheckInForm
                 seatId={Number(selectedSeat.id)}
                 seatNumber={selectedSeat.number}
+                venueName={venue.name}
               />
             ) : (
               <div className="rounded-2xl border border-dashed border-[#cbded4] bg-white/50 p-6">

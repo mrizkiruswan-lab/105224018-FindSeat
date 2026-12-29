@@ -33,6 +33,17 @@ export default async function DetailTempatPage({
           id: true,
           number: true,
           status: true,
+          checkIns: {
+            where: {
+              checkedOutAt: null,
+              leaveExpiresAt: { not: null },
+            },
+            orderBy: { checkedInAt: "desc" },
+            take: 1,
+            select: {
+              leaveExpiresAt: true,
+            },
+          },
         },
       },
     },
@@ -54,6 +65,9 @@ export default async function DetailTempatPage({
       id: String(seat.id),
       number: seat.number,
       status: seat.status,
+      leaveExpiresAt: seat.checkIns[0]?.leaveExpiresAt
+        ? seat.checkIns[0].leaveExpiresAt.toISOString()
+        : null,
     })),
   };
 

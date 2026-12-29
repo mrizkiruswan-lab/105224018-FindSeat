@@ -125,6 +125,8 @@ model CheckIn {
   userId                String?
   checkedInAt           DateTime  @default(now())
   checkedOutAt          DateTime?
+  leftAt                DateTime?
+  leaveExpiresAt        DateTime?
   signedPayload         String?
   signature             String?
   signingKeyId          String?
