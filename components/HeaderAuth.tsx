@@ -32,20 +32,20 @@ async function AuthContent() {
   const isAdmin = session.user.role === "ADMIN";
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       {isAdmin && (
         <>
           <Link
-            href="/admin/venues"
+            href="/admin/scan"
             className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#c6ef2e] px-4 py-2 text-sm font-bold text-[#1a1a1a] transition hover:bg-[#b5dd22]"
           >
-            Admin Venue
+            Scan QR
           </Link>
           <Link
-            href="/admin/seats"
+            href="/admin/venues"
             className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#c6ef2e]/60 px-4 py-2 text-sm font-semibold text-[#c6ef2e] transition hover:bg-[#c6ef2e] hover:text-[#1a1a1a]"
           >
-            Admin Kursi
+            Admin
           </Link>
         </>
       )}
