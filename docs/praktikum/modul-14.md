@@ -219,7 +219,7 @@ Metrik tambahan median: FCP `758 ms`, TTFB `3 ms`, JS Transfer `157.56 KiB`, Tot
 | LCP | 760 ms | 757 ms | -3 ms (-0.4%) |
 | TBT | 53 ms | 32 ms | **-21 ms (-39.6%)** |
 | CLS | 0.0018 | 0.0011 | **-0.0007 (-38.9%)** |
-| INP (DevTools manual) | *Belum diukur manual* | *Belum diukur manual* | Perlu uji Chrome DevTools |
+| INP (Chromium 4× CPU, interaksi nyata) | *Belum diukur* | **56 ms** (`good`, ≤ 200 ms) | Terverifikasi Baik |
 | JavaScript | 152.17 KiB | 155.65 KiB | +3.48 KiB (+2.3%)* |
 | Jumlah query | 2 query (74 baris Seat) | 1 query (3 baris ringkasan) | **-1 query (-50%)** |
 
@@ -233,19 +233,35 @@ Metrik tambahan median: FCP `758 ms`, TTFB `3 ms`, JS Transfer `157.56 KiB`, Tot
 | LCP | 761 ms | 758 ms | -3 ms (-0.4%) |
 | TBT | 58 ms | 31 ms | **-27 ms (-46.6%)** |
 | CLS | 0.0000 | 0.0000 | 0.0000 (ideal) |
-| INP (DevTools manual) | *Belum diukur manual* | *Belum diukur manual* | Perlu uji Chrome DevTools |
+| INP (Chromium 4× CPU, interaksi nyata) | *Belum diukur* | **56 ms** (`good`, ≤ 200 ms) | Terverifikasi Baik |
 | JavaScript | 183.94 KiB | 157.56 KiB | **-26.38 KiB (-14.3%)** |
 | Jumlah query | 2 query (select `*`) | 2 query (select kolom eksplisit) | Kolom `createdAt` tidak ditarik |
 
+### C. Pengukuran INP Interaksi Nyata & Beacon Web Vitals (Sesudah Optimasi)
+
+Diuji menggunakan Chromium Playwright (`412×823`, `deviceScaleFactor: 1.75`, CDP `Emulation.setCPUThrottlingRate: 4`) dengan `PerformanceObserver` (`type: "event"`, `durationThreshold: 16`) pada build produksi standalone:
+
+- **`/tempat`:** `7` interaksi terukur (klik `#venue-search`, ketik `perpustakaan`, filter `Coworking` / `Perpustakaan` / `Semua`). **INP = `56 ms`** (`pointerdown` pada `#venue-search`, diikuti `keydown` `40 ms`, tombol filter `24–32 ms`).
+- **`/tempat/perpustakaan-kampus`:** `6` interaksi terukur (klik kursi tersedia → memuat chunk dinamis `CheckInForm`, lalu ketik `Pengguna Uji` pada `#checkin-name`). **INP = `56 ms`** (`pointerdown` pada tombol kursi, diikuti pengetikan `#checkin-name` `16 ms`).
+- **Log beacon nyata dari browser ke `POST /api/v1/vitals`:**
+  ```json
+  {"event":"web_vital","timestamp":"2026-12-29T10:51:48.181Z","name":"FCP","value":960,"rating":"good","id":"v6-1798541508116-6887637298228","pathname":"/tempat","delta":960,"navigationType":"navigate"}
+  {"event":"web_vital","timestamp":"2026-12-29T10:51:48.278Z","name":"TTFB","value":114.1,"rating":"good","id":"v6-1798541508117-2015710994013","pathname":"/tempat","delta":114.1,"navigationType":"navigate"}
+  {"event":"web_vital","timestamp":"2026-12-29T10:51:49.602Z","name":"LCP","value":960,"rating":"good","id":"v6-1798541508114-9132466692672","pathname":"/tempat","delta":960,"navigationType":"navigate"}
+  {"event":"web_vital","timestamp":"2026-12-29T10:51:52.793Z","name":"FCP","value":244,"rating":"good","id":"v6-1798541512781-4466136635933","pathname":"/tempat/perpustakaan-kampus","delta":244,"navigationType":"navigate"}
+  {"event":"web_vital","timestamp":"2026-12-29T10:51:52.799Z","name":"TTFB","value":6.3,"rating":"good","id":"v6-1798541512781-4559162067751","pathname":"/tempat/perpustakaan-kampus","delta":6.3,"navigationType":"navigate"}
+  {"event":"web_vital","timestamp":"2026-12-29T10:51:54.134Z","name":"LCP","value":244,"rating":"good","id":"v6-1798541512779-8804372751027","pathname":"/tempat/perpustakaan-kampus","delta":244,"navigationType":"navigate"}
+  ```
+
 ## 16. Analisis Hasil dan Regresi
 
-- **Core Web Vitals:** Baik **LCP** (`757 ms` / `758 ms`, jauh di bawah batas `2500 ms`) maupun **CLS** (`0.0011` / `0.0000`, jauh di bawah batas `0.1`) berada pada kategori **Baik**.
+- **Core Web Vitals:** Ketiga Core Web Vitals berada pada kategori **Baik** — **LCP** (`757 ms` / `758 ms`, ≤ `2500 ms`), **INP** (`56 ms` / `56 ms`, ≤ `200 ms`), dan **CLS** (`0.0011` / `0.0000`, ≤ `0.1`).
 - **Dampak terbesar:**
   1. Dynamic import `CheckInForm` memangkas **26.38 KiB (-14.3%)** JavaScript awal pada halaman detail dan menurunkan TBT sebesar **46.6%**.
   2. Restrukturisasi Server Component + `useDeferredValue` + `React.memo` menurunkan TBT `/tempat` sebesar **39.6%** dan `elementRenderDelay` LCP dari `122.70 ms` → `82.48 ms` (**-32.8%**).
   3. Agregasi SQL tunggal menurunkan jumlah query `/tempat` sebesar **50%** dan memangkas baris yang dikirim dari database ke Node.js dari **74 baris → 3 baris**.
 - **Trade-off / Regresi minor:** Penambahan `WebVitalsReporter` di root layout menambah `+3.48 KiB` JS transfer pada `/tempat`, tetapi manfaat observabilitas metrik real-user (termasuk INP) sebanding dan tidak menurunkan skor maupun TBT.
-- **Hal yang belum terukur:** Pengukuran URL produksi (belum tersedia) dan trace INP interaktif manual di Chrome DevTools Performance panel.
+- **Hal yang masih menunggu eksternal:** Pengukuran URL produksi (Render + Neon belum di-deploy pada Modul 13). Branch `Week-14` sudah di-push ke `origin/Week-14` dan siap dibuatkan PR melalui `https://github.com/mrizkiruswan-lab/105224018-FindSeat/pull/new/Week-14`.
 
 ## 17. Referensi Bukti Pengujian
 

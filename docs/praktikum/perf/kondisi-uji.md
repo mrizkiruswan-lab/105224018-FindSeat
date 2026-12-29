@@ -9,7 +9,7 @@ Dokumen ini mencatat seluruh parameter lingkungan pengujian agar pengukuran sebe
 | Repository | `https://github.com/mrizkiruswan-lab/105224018-FindSeat` |
 | Branch kerja | `Week-14` |
 | Commit baseline (sebelum optimasi) | `9ebded5` (`docs: verify Docker Compose stack and optimize Dockerfile stages`) |
-| Commit setelah optimasi | `[diperbarui setelah commit optimasi]` |
+| Commit setelah optimasi | `6dcb09b` (`perf(modul-14): optimize JS bundles, queries, indexes, streaming, and add Web Vitals`) |
 
 ## 2. URL & Mode Pengujian
 
@@ -116,4 +116,4 @@ PRISMA_LOG_QUERIES=1
 ## 7. Pengukuran yang Belum Dapat Dilakukan Secara Otomatis
 
 - **URL Produksi sebelum & sesudah optimasi:** URL deployment publik (Render + Neon) belum tersedia pada Modul 13 sehingga belum dapat diukur.
-- **INP interaksi nyata via Chrome DevTools Performance panel:** Perlu dilakukan secara manual pada Chrome DevTools (throttling CPU 4×, interaksi mengetik di kotak pencarian `/tempat`, klik filter kategori, dan klik kursi di `/tempat/perpustakaan-kampus`). Bukti INP dari endpoint Web Vitals `/api/v1/vitals` dapat dipakai sebagai pelengkap setelah interaksi nyata.
+- **INP interaksi nyata (terverifikasi lokal via Chromium Playwright):** Telah diukur pada build produksi standalone dengan CDP `Emulation.setCPUThrottlingRate: 4` dan `PerformanceObserver` (`durationThreshold: 16`) dengan hasil **`56 ms`** (`good`) baik di `/tempat` maupun `/tempat/perpustakaan-kampus`. Screenshot flame chart Chrome DevTools dapat ditambahkan manual bila diminta oleh asisten praktikum.
