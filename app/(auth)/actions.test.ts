@@ -133,14 +133,24 @@ describe("Server Action autentikasi", () => {
     await expect(masuk({}, formData)).rejects.toThrow("Network down");
   });
 
-  it("masuk berhasil mengarahkan ke /", async () => {
-    mocks.signInEmail.mockResolvedValue({ user: { id: "u-1" } });
+  it("masuk berhasil mengarahkan pengguna biasa ke /", async () => {
+    mocks.signInEmail.mockResolvedValue({ user: { id: "u-1", role: "PENGGUNA" } });
 
     const formData = new FormData();
     formData.set("email", "pengguna@uji.local");
     formData.set("password", "rahasia123");
 
     await expect(masuk({}, formData)).rejects.toThrow("REDIRECT:/");
+  });
+
+  it("masuk berhasil mengarahkan ADMIN ke /admin/venues", async () => {
+    mocks.signInEmail.mockResolvedValue({ user: { id: "a-1", role: "ADMIN" } });
+
+    const formData = new FormData();
+    formData.set("email", "admin@uji.local");
+    formData.set("password", "rahasia123");
+
+    await expect(masuk({}, formData)).rejects.toThrow("REDIRECT:/admin/venues");
   });
 
   it("keluar memanggil signOut dan mengarahkan ke /masuk", async () => {
