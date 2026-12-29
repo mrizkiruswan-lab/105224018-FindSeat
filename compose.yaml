@@ -12,22 +12,42 @@ services:
       - public
       - app
     depends_on:
-      - app
+      app:
+        condition: service_healthy
 
   app:
     build:
       context: .
       dockerfile: Dockerfile
+      target: runner
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://findseat:${COMPOSE_POSTGRES_PASSWORD}@db:5432/findseat
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:-https://localhost}
+      CUACA_API_URL: ${CUACA_API_URL:-https://api.open-meteo.com/v1/forecast}
+      FINDSEAT_SIGNING_KEY_ID: ${FINDSEAT_SIGNING_KEY_ID:-}
+      FINDSEAT_SIGNING_PRIVATE_KEY_PEM: ${FINDSEAT_SIGNING_PRIVATE_KEY_PEM:-}
+      FINDSEAT_SIGNING_PUBLIC_KEY_PEM: ${FINDSEAT_SIGNING_PUBLIC_KEY_PEM:-}
+      FINDSEAT_ENCRYPTION_KEY: ${FINDSEAT_ENCRYPTION_KEY:-}
+      FINDSEAT_ENCRYPTION_KEYS: ${FINDSEAT_ENCRYPTION_KEYS:-}
     expose:
       - "3000"
     networks:
       - app
       - internal
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
     depends_on:
       db:
         condition: service_healthy
@@ -38,7 +58,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-      target: migration
+      target: migrate
     environment:
       DATABASE_URL: postgresql://findseat:${COMPOSE_POSTGRES_PASSWORD}@db:5432/findseat
     networks:
@@ -46,6 +66,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    restart: "no"
 
   db:
     image: postgres:18-alpine
