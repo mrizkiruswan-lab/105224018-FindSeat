@@ -6,7 +6,7 @@
 - **URL Produksi (HTTPS):** `[MENUNGGU DEPLOYMENT — Render Free + Neon PostgreSQL]`
 - **Tautan Run CI Terakhir:** `[MENUNGGU PUSH & PULL REQUEST KE GITHUB]`
 
-> **Catatan Kejujuran Pengujian:** Seluruh hasil yang tertulis di dokumen ini adalah keluaran aktual yang benar-benar dijalankan pada lingkungan lokal. Pengujian yang bergantung pada Docker Desktop daemon aktif (`docker compose up --build -d`, `docker image ls`, `docker compose ps -a`), GitHub Actions remote, serta deployment publik HTTPS (Render + Neon) belum dijalankan dari sesi ini dan ditandai secara eksplisit untuk diselesaikan setelah Docker Desktop / akun eksternal tersedia.
+> **Catatan Kejujuran Pengujian:** Seluruh hasil pengujian lokal (lint, typecheck, Vitest, Playwright, build standalone, Docker Compose, migrasi Compose, user non-root, ukuran image, `/api/health` 200/503, dan redirect HTTPS Nginx lokal) adalah keluaran aktual yang benar-benar dijalankan. Pengujian yang bergantung pada layanan eksternal (GitHub Actions remote, branch protection UI, dan deployment publik HTTPS Render + Neon) ditandai eksplisit sebagai menunggu aksi eksternal.
 
 ---
 
@@ -60,8 +60,8 @@ Hanya berkas contoh tanpa nilai rahasia yang di-commit. `.env`, `.env.local`, da
 ### Dockerfile Multi-Stage (`Dockerfile`)
 
 1. **`deps` (`node:24-alpine`):** menyalin `package.json` dan `package-lock.json`, lalu menjalankan `npm ci` untuk instalasi deterministik.
-2. **`builder` (`node:24-alpine`):** menyalin `node_modules` dari `deps` dan source code, menjalankan `npx prisma generate` (Prisma 7 dengan `prisma.config.ts` memakai dummy `DATABASE_URL` inline non-rahasia) lalu `npm run build` untuk menghasilkan Next.js standalone output.
-3. **`migrate` (`node:24-alpine`):** stage terpisah yang hanya membawa `node_modules`, `package*.json`, `prisma/`, dan `prisma.config.ts`, berjalan sebagai user `node`, dan menjalankan `CMD ["npx", "prisma", "migrate", "deploy"]` sebelum aplikasi start di Compose.
+2. **`builder` (`FROM deps AS builder`):** mewarisi `node_modules` dari `deps` tanpa menyalin ulang, menyalin source code, menjalankan `npx prisma generate` (Prisma 7 dengan `prisma.config.ts` memakai dummy `DATABASE_URL` inline non-rahasia) lalu `npm run build` untuk menghasilkan Next.js standalone output.
+3. **`migrate` (`FROM deps AS migrate`):** mewarisi `deps` tanpa duplikasi layer, hanya menambahkan `prisma/` dan `prisma.config.ts`, berjalan sebagai user `node`, dan menjalankan `CMD ["npx", "prisma", "migrate", "deploy"]` sebelum aplikasi start di Compose.
 4. **`runner` (`node:24-alpine`):** membuat grup `nodejs` (GID `1001`) dan user non-root `nextjs` (UID `1001`), menyiapkan `/app/logs` milik `nextjs:nodejs`, mengatur `NODE_ENV=production`, `PORT=3000`, `HOSTNAME="0.0.0.0"`, `NEXT_TELEMETRY_DISABLED=1`, menyalin artefak standalone saja, berpindah ke `USER nextjs`, dan menjalankan `CMD ["node", "server.js"]`.
 
 ### `.dockerignore`
@@ -102,36 +102,75 @@ docker compose --env-file .env.compose.example config --quiet
 COMPOSE_CONFIG_EXIT=0
 ```
 
-### Ukuran Docker Image & `docker compose ps -a`
+### Ukuran Docker Image (`docker image ls`)
 
-> **Status:** Docker Desktop daemon belum berjalan saat verifikasi dijalankan (`open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified`). Jalankan perintah berikut setelah menyalakan Docker Desktop lalu tempelkan hasilnya di bagian ini:
->
-> ```powershell
-> docker compose up --build -d
-> docker image ls
-> docker compose ps -a
-> ```
-
-### Respons `/api/health` (Pengujian Langsung pada Standalone Server)
-
-**1. Database aktif (`produk_uji` di `localhost:5432`):**
 ```text
-HEALTH_200 200 no-store {"status":"ok","database":"connected"}
+IMAGE                          ID             DISK USAGE   CONTENT SIZE   EXTRA
+alpine/openssl:latest          72ac6c059a03       14.3MB         4.24MB
+findseat-web-app:latest        902e2084abb6        307MB           77MB   U
+findseat-web-migrate:latest    f4b829e4bb29       2.05GB          561MB   U
+instrumentisto/nmap:latest     96f6ed194519       59.2MB         13.4MB
+nginx:1.27-alpine              65645c7bb6a0       74.5MB         21.9MB   U
+postgres:18-alpine             8b91ad9fee48        449MB          124MB   U
+zricethezav/gitleaks:v8.21.2   0e99e8821643       54.3MB         16.9MB
 ```
 
-**2. Database tidak aktif/tidak terjangkau (`127.0.0.1:59999`):**
+Image runtime produksi `findseat-web-app:latest` hanya berukuran **307 MB** (`77 MB` content size) berkat multi-stage build dan Next.js standalone output.
+
+### Keluaran `docker compose ps -a` & Verifikasi Urutan Startup
+
+Urutan startup dari `docker compose up --build -d` (`COMPOSE_UP_EXIT=0`):
+`db` (`Healthy`) → `migrate` (`Started` → `Exited (0)`) → `app` (`Started` → `Healthy`).
+
 ```text
-STATUS=503
-CACHE_CONTROL=no-store
-BODY={"status":"error","database":"unavailable"}
+NAME                     IMAGE                  COMMAND                  SERVICE   CREATED          STATUS                      PORTS
+findseat-web-app-1       findseat-web-app       "docker-entrypoint.s…"   app       26 seconds ago   Up 16 seconds (healthy)     3000/tcp
+findseat-web-db-1        postgres:18-alpine     "docker-entrypoint.s…"   db        3 days ago       Up 8 minutes (healthy)      5432/tcp
+findseat-web-migrate-1   findseat-web-migrate   "docker-entrypoint.s…"   migrate   30 seconds ago   Exited (0) 17 seconds ago
+findseat-web-nginx-1     nginx:1.27-alpine      "/docker-entrypoint.…"   nginx     3 days ago       Up 8 minutes                0.0.0.0:80->80/tcp, [::]:80->80/tcp, 0.0.0.0:443->443/tcp, [::]:443->443/tcp
+```
+
+Verifikasi user non-root (`docker compose exec -T app id`):
+```text
+uid=1001(nextjs) gid=65533(nogroup) groups=65533(nogroup)
+```
+
+Verifikasi Nginx reverse proxy lokal:
+```text
+HTTP/1.1 301 Moved Permanently
+Location: https://localhost/
+```
+```text
+HTTP/1.1 200 OK
+Server: nginx/1.27.5
+Content-Type: application/json
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+cache-control: no-store
+
+{"status":"ok","database":"connected"}
+```
+
+### Respons `/api/health` (Pengujian Langsung di Compose & Standalone)
+
+**1. Database aktif (Compose `app` → `db:5432`):**
+```text
+STATUS=200 CACHE=no-store {"status":"ok","database":"connected"}
+```
+
+**2. Database dihentikan (`docker compose stop db`):**
+```text
+STATUS=503 CACHE=no-store {"status":"error","database":"unavailable"}
+```
+
+**3. Database dihidupkan kembali (`docker compose start db`):**
+```text
+STATUS=200 CACHE=no-store {"status":"ok","database":"connected"}
 ```
 
 Tidak ada pesan error internal, `ECONNREFUSED`, maupun connection string yang dibocorkan.
-
-Header keamanan pada `/` (`node .next/standalone/server.js`):
-```text
-HOME 200 csp=true nosniff=nosniff referrer=strict-origin-when-cross-origin x-powered-by=null
-```
 
 ---
 
@@ -143,7 +182,25 @@ HOME 200 csp=true nosniff=nosniff referrer=strict-origin-when-cross-origin x-pow
   Database schema is up to date!
   MIGRATE_STATUS_EXIT=0
   ```
-- **Compose (`migrate` service):** `[MENUNGGU DOCKER DESKTOP AKTIF — jalankan docker compose up --build -d dan docker compose logs migrate]`
+- **Compose (`migrate` service — `docker compose logs migrate`):**
+  ```text
+  migrate-1  | Loaded Prisma config from prisma.config.ts.
+  migrate-1  |
+  migrate-1  | Prisma schema loaded from prisma/schema.prisma.
+  migrate-1  | Datasource "db": PostgreSQL database "findseat", schema "public" at "db:5432"
+  migrate-1  |
+  migrate-1  | 9 migrations found in prisma/migrations
+  migrate-1  |
+  migrate-1  | Applying migration `20261225135514_add_item_details`
+  migrate-1  |
+  migrate-1  | The following migration(s) have been applied:
+  migrate-1  |
+  migrate-1  | migrations/
+  migrate-1  |   └─ 20261225135514_add_item_details/
+  migrate-1  |     └─ migration.sql
+  migrate-1  |
+  migrate-1  | All migrations have been successfully applied.
+  ```
 - **Production (Neon):** `[MENUNGGU DEPLOYMENT — jalankan npx prisma migrate deploy dengan DATABASE_URL_UNPOOLED/DATABASE_URL produksi]`
 
 ### Perbedaan `migrate dev`, `migrate deploy`, dan `db push`
@@ -236,7 +293,7 @@ Pengaturan repository tidak diubah otomatis tanpa persetujuan. Untuk mengaktifka
 
 | Kendala | Penyebab | Solusi | Bukti Verifikasi |
 |---|---|---|---|
-| `docker compose` gagal dan daemon tidak merespons | Docker Desktop daemon belum aktif saat sesi audit dan sandbox membatasi akses config Docker | Validasi `compose.yaml` dilakukan dengan `docker compose --env-file .env.compose.example config --quiet` | `COMPOSE_CONFIG_EXIT=0`; runtime `up --build` menunggu Docker Desktop dinyalakan |
+| Build Docker gagal: `read-only file system` pada `metadata_v2.db` | Drive `C:` tersisa `0.03 GB` sehingga WSL2 Docker disk penuh dan berubah read-only | Memindahkan `docker_data.vhdx` (`11.26 GB`) ke `D:\Docker\wsl\disk\docker_data.vhdx` dengan verifikasi byte-for-byte + directory junction, membersihkan build cache (`5.333 GB`), dan mengubah stage `builder`/`migrate` agar mewarisi `FROM deps` | `C:` kembali lega (`11.62 GB` free), `docker compose up --build -d` lulus (`COMPOSE_UP_EXIT=0`), `findseat-web-app` `307 MB` |
 | `TurbopackInternalError: failed to create junction point` saat `npm run build` | Sandbox Windows menolak pembuatan symlink/junction point pada `.next/node_modules/@prisma/client-*` | Build dan Playwright dijalankan di luar sandbox tanpa mengubah kode aplikasi | `BUILD_EXIT=0`, Playwright `10 passed (20.6s)` |
 | Prisma `migrate reset --force` diblokir safety check AI agent | Guardrail Prisma 7 melarang reset DB destruktif oleh agen AI tanpa persetujuan eksplisit | Tidak menjalankan reset destruktif; memeriksa akun/item seed yang sudah ada di `produk_uji` secara read-only lalu menjalankan `npx playwright test` | `10 passed (20.6s)` tanpa menghapus data apa pun |
 | Peringatan `"next start" does not work with "output: standalone"` saat Playwright berjalan | `playwright.config.ts` bawaan Modul 12 memakai `npm run build && npx next start -p 3100` | Dicatat sebagai catatan teknis; uji standalone terpisah dijalankan langsung dengan `node .next/standalone/server.js` setelah menyalin `.next/static` dan `public` | Standalone merespons `HOME 200`, `HEALTH_200 200`, dan `STATUS=503` saat DB mati |

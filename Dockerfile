@@ -6,10 +6,7 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 # Stage 2: Generate Prisma client dan build Next.js standalone
-FROM node:24-alpine AS builder
-WORKDIR /app
-
-COPY --from=deps /app/node_modules ./node_modules
+FROM deps AS builder
 COPY . .
 
 # Nilai dummy hanya dipakai selama perintah build (tidak disimpan sebagai ENV/ARG pada image).
@@ -21,11 +18,7 @@ RUN DATABASE_URL="postgresql://build:build@localhost:5432/build" \
     npm run build
 
 # Stage migrasi terpisah untuk menjalankan prisma migrate deploy di Compose
-FROM node:24-alpine AS migrate
-WORKDIR /app
-
-COPY --from=deps /app/node_modules ./node_modules
-COPY package.json package-lock.json ./
+FROM deps AS migrate
 COPY prisma ./prisma
 COPY prisma.config.ts ./
 
