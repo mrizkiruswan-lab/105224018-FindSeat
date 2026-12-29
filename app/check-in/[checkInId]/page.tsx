@@ -7,6 +7,7 @@ import { checkInIdSchema } from "@/lib/validations/check-in";
 import { getSigningKey, verifyCanonicalPayload } from "@/lib/crypto/signing";
 import CheckInQRCode from "@/components/CheckInQRCode";
 import CheckInStatusControls from "@/components/CheckInStatusControls";
+import BackButton from "@/components/BackButton";
 
 export const instant = false;
 
@@ -128,6 +129,13 @@ export default async function CheckInReceiptPage({
 
   return (
     <section className="mx-auto max-w-2xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mb-6">
+        <BackButton
+          href={`/tempat/${checkIn.seat.venue.slug}`}
+          label={`Kembali ke ${checkIn.seat.venue.name}`}
+        />
+      </div>
+
       <p className="text-xs font-bold uppercase tracking-wider text-[#5f5f5f]">
         Bukti Check-in
       </p>

@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { daftarVenuePublik } from "@/lib/layanan/venue";
 import { requireAuth } from "@/lib/auth/authorization";
+import BackButton from "@/components/BackButton";
 import KartuCuaca from "@/components/KartuCuaca";
 import VenueListClient from "./VenueListClient";
 
@@ -48,6 +49,10 @@ function CatalogSkeleton() {
 export default function TempatPage() {
   return (
     <section className="mx-auto min-h-[70vh] max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mb-6">
+        <BackButton href="/" label="Kembali ke Beranda" />
+      </div>
+
       <div className="max-w-3xl">
         <h1 className="text-3xl font-bold tracking-tight text-[#1a1a1a] sm:text-4xl">
           Cari tempat duduk
@@ -60,12 +65,12 @@ export default function TempatPage() {
 
         <Suspense
           fallback={
-            <p
+            <div
               role="status"
-              className="mt-4 flex min-h-[46px] items-center rounded-2xl border border-[#e4e4e4] bg-white px-4 py-3 text-sm text-[#5f5f5f]"
+              className="mt-5 flex min-h-[76px] items-center rounded-2xl border border-[#e4e4e4] bg-white px-5 py-4 text-sm text-[#5f5f5f]"
             >
-              Memuat suhu kampus…
-            </p>
+              Memuat cuaca sekitar kampus…
+            </div>
           }
         >
           <KartuCuaca />

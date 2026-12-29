@@ -48,14 +48,14 @@ export default function FormBuatItem() {
       <button
         type="submit"
         disabled={sedangMemproses}
-        className="mt-4 rounded-xl bg-[#147d64] px-4 py-3 font-semibold text-white disabled:opacity-60"
+        className="btn-3d-lime mt-4 min-h-11 rounded-full bg-[#c6ef2e] px-6 py-2.5 text-sm font-bold text-[#1a1a1a] hover:bg-[#b5dd22] disabled:opacity-60"
       >
         {sedangMemproses ? "Membuat..." : "Buat item"}
       </button>
       {hasil.pesan && (
         <p
           role={hasil.berhasil ? "status" : "alert"}
-          className="mt-2 text-sm text-gray-600"
+          className="mt-2 text-sm text-[#5f5f5f]"
         >
           {hasil.pesan}
         </p>

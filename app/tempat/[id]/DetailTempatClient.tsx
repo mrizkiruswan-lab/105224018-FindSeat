@@ -3,7 +3,10 @@
 
 import { useCallback, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
+import Image from "next/image";
+import BackButton from "@/components/BackButton";
 import SeatMap from "@/components/SeatMap";
+import { getVenueImage } from "@/lib/venue-images";
 import type { SeatStatus } from "@/lib/types";
 
 const CheckInForm = dynamic(() => import("@/components/CheckInForm"), {
@@ -77,22 +80,40 @@ export default function DetailTempatClient({
   return (
     <div className="min-h-screen bg-[#fafafa] px-4 py-10 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
-        <section className="mb-8">
-          <span className="inline-flex rounded-full bg-[#eaff9d] px-3 py-1 text-xs font-bold text-[#1f2910]">
-            {venue.category}
-          </span>
+        <div className="mb-6">
+          <BackButton href="/tempat" label="Kembali ke Daftar Tempat" />
+        </div>
 
-          <h1 className="mt-4 text-3xl font-bold tracking-tight text-[#1a1a1a] sm:text-4xl">
-            {venue.name}
-          </h1>
+        <section className="relative mb-8 overflow-hidden rounded-3xl bg-[#1a1a1a] text-white">
+          <Image
+            src={getVenueImage(venue.slug, venue.category)}
+            alt={`Suasana kursi dan ruangan di ${venue.name}`}
+            fill
+            priority
+            sizes="(max-width: 1280px) 100vw, 1280px"
+            className="object-cover opacity-50"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1a1a1a]/95 via-[#1a1a1a]/70 to-[#1a1a1a]/40"
+          />
+          <div className="relative z-10 p-7 sm:p-10">
+            <span className="inline-flex rounded-full bg-[#c6ef2e] px-3 py-1 text-xs font-bold text-[#1a1a1a]">
+              {venue.category}
+            </span>
 
-          <p className="mt-2 text-lg text-[#5f5f5f]">
-            {venue.location}
-          </p>
+            <h1 className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+              {venue.name}
+            </h1>
 
-          <p className="mt-4 max-w-3xl leading-7 text-[#5f5f5f]">
-            {venue.description}
-          </p>
+            <p className="mt-2 text-lg text-[#e4e4e4]">
+              {venue.location}
+            </p>
+
+            <p className="mt-4 max-w-3xl leading-7 text-[#d4d4d4]">
+              {venue.description}
+            </p>
+          </div>
         </section>
 
         <section className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
