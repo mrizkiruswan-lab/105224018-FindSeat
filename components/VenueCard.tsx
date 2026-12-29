@@ -1,4 +1,5 @@
 
+import { memo } from "react";
 import Link from "next/link";
 import type { VenueListItem } from "@/app/tempat/VenueListClient";
 
@@ -6,7 +7,7 @@ type VenueCardProps = {
   venue: VenueListItem;
 };
 
-export default function VenueCard({ venue }: VenueCardProps) {
+function VenueCard({ venue }: VenueCardProps) {
   return (
     <article className="flex h-full flex-col rounded-2xl border border-[#dce8e2] bg-white p-6 transition hover:-translate-y-1 hover:shadow-md">
       <div className="flex items-start justify-between gap-3">
@@ -51,3 +52,5 @@ export default function VenueCard({ venue }: VenueCardProps) {
     </article>
   );
 }
+
+export default memo(VenueCard);

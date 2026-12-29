@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import {
@@ -175,6 +176,8 @@ export async function POST(request: Request) {
         },
       });
     });
+
+    revalidateTag("venue", "max");
 
     return Response.json(checkIn, {
       status: 201,

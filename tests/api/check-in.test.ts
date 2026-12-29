@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
+vi.mock("next/cache", () => ({
+  revalidateTag: vi.fn(),
+  cacheLife: vi.fn(),
+  cacheTag: vi.fn(),
+}));
 
 const { authMock } = vi.hoisted(() => ({
   authMock: vi.fn(),
@@ -10,6 +15,7 @@ vi.mock("@/auth", () => ({
 }));
 
 const { prisma } = await import("@/lib/prisma");
+const { revalidateTag } = await import("next/cache");
 const { POST } = await import("@/app/api/v1/check-ins/route");
 const checkInRoute = await import(
   "@/app/api/v1/check-ins/[checkInId]/route"
@@ -123,6 +129,7 @@ describe("API CheckIn", () => {
     const created = await createResponse.json();
 
     expect(createResponse.status).toBe(201);
+    expect(revalidateTag).toHaveBeenCalledWith("venue", "max");
 
     const getResponse = await checkInRoute.GET(
       new Request(`${endpoint}/${created.id}`),
@@ -227,11 +234,13 @@ describe("API CheckIn", () => {
       { params: Promise.resolve({ checkInId: String(checkIn.id) }) },
     );
     expect(patchResponse?.status).toBe(200);
+    expect(revalidateTag).toHaveBeenCalledWith("venue", "max");
 
     const deleteResponse = await checkInRoute.DELETE(
       new Request(`${endpoint}/${checkIn.id}`, { method: "DELETE" }),
       { params: Promise.resolve({ checkInId: String(checkIn.id) }) },
     );
     expect(deleteResponse?.status).toBe(204);
+    expect(revalidateTag).toHaveBeenCalledTimes(2);
   });
 });

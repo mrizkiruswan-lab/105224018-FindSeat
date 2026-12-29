@@ -1,36 +1,37 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 
+type VenueSummaryRow = {
+  id: number;
+  slug: string;
+  name: string;
+  category: string;
+  location: string;
+  description: string;
+  totalSeats: number;
+  availableSeats: number;
+};
+
 export async function daftarVenuePublik() {
   "use cache";
   cacheLife("hours");
   cacheTag("venue");
 
-  const venues = await prisma.venue.findMany({
-    orderBy: {
-      id: "asc",
-    },
-    include: {
-      seats: {
-        select: {
-          status: true,
-        },
-      },
-    },
-  });
-
-  const items = venues.map((venue) => ({
-    id: venue.id,
-    slug: venue.slug,
-    name: venue.name,
-    category: venue.category,
-    location: venue.location,
-    description: venue.description,
-    totalSeats: venue.seats.length,
-    availableSeats: venue.seats.filter(
-      (seat) => seat.status === "tersedia",
-    ).length,
-  }));
+  const items = await prisma.$queryRaw<VenueSummaryRow[]>`
+    SELECT
+      v.id,
+      v.slug,
+      v.name,
+      v.category,
+      v.location,
+      v.description,
+      COUNT(s.id)::int AS "totalSeats",
+      COUNT(s.id) FILTER (WHERE s.status = 'tersedia')::int AS "availableSeats"
+    FROM "Venue" v
+    LEFT JOIN "Seat" s ON s."venueId" = v.id
+    GROUP BY v.id
+    ORDER BY v.id ASC
+  `;
 
   return {
     items,

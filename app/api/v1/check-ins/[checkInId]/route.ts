@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import {
@@ -162,6 +163,8 @@ export async function PATCH(
     return checkIn;
   });
 
+  revalidateTag("venue", "max");
+
   return Response.json(updated);
 }
 
@@ -204,6 +207,8 @@ export async function DELETE(
       });
     }
   });
+
+  revalidateTag("venue", "max");
 
   return new Response(null, { status: 204 });
 }

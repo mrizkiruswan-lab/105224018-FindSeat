@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import type { Seat } from "@/lib/types";
 
 type SeatMapProps = {
@@ -17,7 +18,7 @@ const seatStyles = {
     "cursor-not-allowed border-[#f0d38a] bg-[#fff7df] text-[#8a650b]",
 };
 
-export default function SeatMap({
+function SeatMap({
   seats,
   selectedSeatId,
   onSelect,
@@ -71,3 +72,5 @@ export default function SeatMap({
     </div>
   );
 }
+
+export default memo(SeatMap);

@@ -18,10 +18,21 @@ export default async function DetailTempatPage({
     where: {
       slug: id,
     },
-    include: {
+    select: {
+      id: true,
+      slug: true,
+      name: true,
+      category: true,
+      location: true,
+      description: true,
       seats: {
         orderBy: {
           number: "asc",
+        },
+        select: {
+          id: true,
+          number: true,
+          status: true,
         },
       },
     },
