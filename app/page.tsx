@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 const features = [
@@ -26,6 +27,7 @@ const venues = [
     name: "Perpustakaan Kampus",
     category: "Perpustakaan",
     location: "Area belajar mahasiswa",
+    image: "/images/venue-perpustakaan.jpg",
     available: 12,
     total: 30,
   },
@@ -33,6 +35,7 @@ const venues = [
     name: "Ruang Belajar Bersama",
     category: "Ruang belajar",
     location: "Gedung fasilitas mahasiswa",
+    image: "/images/venue-ruang-belajar.jpg",
     available: 8,
     total: 20,
   },
@@ -40,6 +43,7 @@ const venues = [
     name: "Coworking Space",
     category: "Coworking",
     location: "Area kerja bersama",
+    image: "/images/venue-coworking.jpg",
     available: 15,
     total: 24,
   },
@@ -48,8 +52,21 @@ const venues = [
 export default function Home() {
   return (
     <>
-      <section className="overflow-hidden bg-[#1a1a1a] text-white">
-        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 md:grid-cols-12 md:items-center md:py-24 lg:px-8">
+      <section className="relative overflow-hidden bg-[#1a1a1a] text-white">
+        <Image
+          src="/images/hero-library.jpg"
+          alt="Interior perpustakaan modern dengan deretan meja dan kursi belajar"
+          fill
+          priority
+          fetchPriority="high"
+          sizes="100vw"
+          className="object-cover object-center opacity-45"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#1a1a1a]/95 via-[#1a1a1a]/80 to-[#1a1a1a]/55"
+        />
+        <div className="relative z-10 mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 md:grid-cols-12 md:items-center md:py-24 lg:px-8">
           <div className="md:col-span-7">
             <h1 className="max-w-2xl text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
               Temukan tempat duduk yang tepat{" "}
@@ -226,32 +243,44 @@ export default function Home() {
             </Link>
           </div>
 
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
+          <div className="mt-8 grid gap-6 md:grid-cols-3">
             {venues.map((venue) => (
               <article
                 key={venue.name}
-                className="rounded-3xl border border-[#e4e4e4] bg-white p-6"
+                className="tilt-card-3d overflow-hidden rounded-3xl border border-[#e4e4e4] bg-white"
               >
-                <span className="inline-flex rounded-full bg-[#eaff9d] px-3 py-1 text-xs font-bold text-[#1f2910]">
-                  {venue.category}
-                </span>
+                <div className="relative aspect-[4/3] w-full bg-[#e4e4e4]">
+                  <Image
+                    src={venue.image}
+                    alt={`Suasana kursi dan ruangan di ${venue.name}`}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    className="object-cover"
+                  />
+                </div>
 
-                <h3 className="mt-4 text-xl font-bold text-[#1a1a1a]">
-                  {venue.name}
-                </h3>
+                <div className="p-6">
+                  <span className="inline-flex rounded-full bg-[#eaff9d] px-3 py-1 text-xs font-bold text-[#1f2910]">
+                    {venue.category}
+                  </span>
 
-                <p className="mt-2 text-sm text-[#5f5f5f]">{venue.location}</p>
+                  <h3 className="mt-4 text-xl font-bold text-[#1a1a1a]">
+                    {venue.name}
+                  </h3>
 
-                <div className="mt-5 border-t border-[#e4e4e4] pt-4">
-                  <p className="text-2xl font-bold tabular-nums text-[#1a1a1a]">
-                    {venue.available}{" "}
-                    <span className="text-sm font-medium text-[#5f5f5f]">
-                      dari {venue.total} kursi tersedia
-                    </span>
-                  </p>
-                  <p className="mt-2 text-xs text-[#5f5f5f]">
-                    Contoh data untuk tampilan awal
-                  </p>
+                  <p className="mt-2 text-sm text-[#5f5f5f]">{venue.location}</p>
+
+                  <div className="mt-5 border-t border-[#e4e4e4] pt-4">
+                    <p className="text-2xl font-bold tabular-nums text-[#1a1a1a]">
+                      {venue.available}{" "}
+                      <span className="text-sm font-medium text-[#5f5f5f]">
+                        dari {venue.total} kursi tersedia
+                      </span>
+                    </p>
+                    <p className="mt-2 text-xs text-[#5f5f5f]">
+                      Contoh data untuk tampilan awal
+                    </p>
+                  </div>
                 </div>
               </article>
             ))}
