@@ -49,14 +49,14 @@ export default function FormMasuk() {
       <button
         type="submit"
         disabled={sedangMemproses}
-        className="min-h-12 w-full rounded-xl bg-[#147d64] px-4 py-3 font-semibold text-white transition hover:bg-[#0b5b49] active:bg-[#094739] disabled:opacity-60"
+        className="min-h-12 w-full rounded-full bg-[#c6ef2e] px-5 py-3 text-sm font-bold text-[#1a1a1a] transition hover:bg-[#b5dd22] active:bg-[#a3c91a] disabled:opacity-60"
       >
         {sedangMemproses ? "Memproses..." : "Masuk"}
       </button>
 
-      <p className="text-center text-sm text-[#4e5f59]">
+      <p className="text-center text-sm text-[#5f5f5f]">
         Belum punya akun?{" "}
-        <Link href="/daftar" className="font-semibold text-[#147d64] hover:underline">
+        <Link href="/daftar" className="font-bold text-[#1a1a1a] underline decoration-[#c6ef2e] decoration-2 underline-offset-4 hover:text-[#000000]">
           Daftar
         </Link>
       </p>

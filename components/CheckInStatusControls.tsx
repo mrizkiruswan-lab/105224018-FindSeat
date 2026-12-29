@@ -110,8 +110,8 @@ export default function CheckInStatusControls({
   }
 
   return (
-    <div className="rounded-2xl border border-[#dce8e2] bg-white p-6">
-      <h2 className="text-lg font-bold text-[#163b32]">
+    <div className="rounded-3xl border border-[#e4e4e4] bg-white p-6">
+      <h2 className="text-lg font-bold text-[#1a1a1a]">
         Kontrol Pengawas &amp; Temporary Leave
       </h2>
 
@@ -179,10 +179,10 @@ export default function CheckInStatusControls({
               type="button"
               onClick={handleReturn}
               disabled={isPending}
-              className={`inline-flex min-h-11 flex-1 items-center justify-center rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-60 ${
+              className={`inline-flex min-h-11 flex-1 items-center justify-center rounded-full px-5 py-2.5 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-60 ${
                 isExpired
-                  ? "bg-red-600 hover:bg-red-700"
-                  : "bg-[#147d64] hover:bg-[#0b5b49]"
+                  ? "bg-red-600 text-white hover:bg-red-700"
+                  : "bg-[#c6ef2e] text-[#1a1a1a] hover:bg-[#b5dd22]"
               }`}
             >
               {isPending

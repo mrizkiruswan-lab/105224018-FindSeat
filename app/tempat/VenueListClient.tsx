@@ -58,11 +58,11 @@ export default function VenueListClient({
 
   return (
     <>
-      <p className="mt-2 text-sm text-[#61736d]">
+      <p className="mt-2 text-sm text-[#5f5f5f]">
         Data diambil pukul {waktuDiambil} WIB
       </p>
 
-      <div className="mt-8 rounded-2xl border border-[#dce8e2] bg-[#f1f7f3] p-5 sm:p-6">
+      <div className="mt-8 rounded-3xl border border-[#e4e4e4] bg-[#f2f2f2] p-5 sm:p-6">
         <label htmlFor="venue-search" className="sr-only">
           Cari tempat
         </label>
@@ -73,11 +73,11 @@ export default function VenueListClient({
           value={keyword}
           onChange={(event) => setKeyword(event.target.value)}
           placeholder="Cari nama tempat, lokasi, atau deskripsi..."
-          className="min-h-12 w-full rounded-xl border border-[#c9dcd1] bg-white px-4 py-3 text-base text-[#163b32] placeholder:text-[#4e5f59] focus:border-[#147d64] focus:outline-none focus:ring-2 focus:ring-[#147d64]/20"
+          className="min-h-12 w-full rounded-full border border-[#d0d0d0] bg-white px-5 py-3 text-base text-[#1a1a1a] placeholder:text-[#5f5f5f] focus:border-[#1a1a1a] focus:outline-none focus:ring-2 focus:ring-[#c6ef2e]"
         />
 
         <fieldset className="mt-5">
-          <legend className="mb-3 text-sm font-semibold text-[#163b32]">
+          <legend className="mb-3 text-sm font-bold text-[#1a1a1a]">
             Filter kategori
           </legend>
 
@@ -88,10 +88,10 @@ export default function VenueListClient({
                 type="button"
                 aria-pressed={category === item}
                 onClick={() => setCategory(item)}
-                className={`min-h-11 rounded-full border px-4 py-2 text-sm font-semibold transition ${
+                className={`min-h-11 rounded-full border px-5 py-2 text-sm font-bold transition ${
                   category === item
-                    ? "border-[#147d64] bg-[#147d64] text-white"
-                    : "border-[#c9dcd1] bg-white text-[#4e5f59] hover:border-[#147d64] hover:text-[#163b32]"
+                    ? "border-[#1a1a1a] bg-[#1a1a1a] text-[#c6ef2e]"
+                    : "border-[#d0d0d0] bg-white text-[#272727] hover:border-[#1a1a1a]"
                 }`}
               >
                 {item}
@@ -102,11 +102,11 @@ export default function VenueListClient({
       </div>
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-bold text-[#163b32]">
+        <h2 className="text-xl font-bold text-[#1a1a1a]">
           Daftar tempat
         </h2>
 
-        <p className="text-sm text-[#61736d]" aria-live="polite">
+        <p className="text-sm text-[#5f5f5f]" aria-live="polite">
           {filteredVenues.length} tempat ditemukan
         </p>
       </div>
@@ -118,19 +118,19 @@ export default function VenueListClient({
           ))}
         </div>
       ) : (
-        <div className="mt-5 rounded-2xl border border-dashed border-[#cbdcd2] bg-white px-5 py-12 text-center">
-          <h3 className="text-lg font-bold text-[#163b32]">
+        <div className="mt-5 rounded-3xl border border-dashed border-[#d0d0d0] bg-white px-5 py-12 text-center">
+          <h3 className="text-lg font-bold text-[#1a1a1a]">
             Tempat tidak ditemukan
           </h3>
 
-          <p className="mt-2 text-sm text-[#61736d]">
+          <p className="mt-2 text-sm text-[#5f5f5f]">
             Coba kata kunci lain atau pilih kategori Semua.
           </p>
 
           <button
             type="button"
             onClick={handleReset}
-            className="mt-5 min-h-11 rounded-xl bg-[#147d64] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0b5b49]"
+            className="mt-5 min-h-11 rounded-full bg-[#c6ef2e] px-6 py-2.5 text-sm font-bold text-[#1a1a1a] transition hover:bg-[#b5dd22]"
           >
             Reset pencarian
           </button>

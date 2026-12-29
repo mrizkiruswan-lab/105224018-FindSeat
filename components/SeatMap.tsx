@@ -11,7 +11,7 @@ type SeatMapProps = {
 
 const seatStyles = {
   tersedia:
-    "border-[#a9d8c2] bg-[#e5f4ed] text-[#0b5b49] hover:bg-[#d2ecdf]",
+    "border-[#a8d11e] bg-[#eaff9d] text-[#1f2910] hover:bg-[#c6ef2e]",
   digunakan:
     "cursor-not-allowed border-[#efb8b8] bg-[#fff0f0] text-[#a52f2f]",
   ditinggalkan:
@@ -72,9 +72,9 @@ function SeatMap({
                     : seat.status
               }`}
               onClick={() => onSelect(seat.id)}
-              className={`flex aspect-square min-h-14 flex-col items-center justify-center rounded-xl border-2 text-sm font-bold transition focus-visible:outline-offset-2 ${
+              className={`flex aspect-square min-h-14 flex-col items-center justify-center rounded-2xl border-2 text-sm font-bold tabular-nums transition focus-visible:outline-offset-2 ${
                 selected
-                  ? "border-[#147d64] bg-[#147d64] text-white ring-2 ring-[#147d64] ring-offset-2"
+                  ? "border-[#1a1a1a] bg-[#1a1a1a] text-[#c6ef2e] ring-2 ring-[#c6ef2e] ring-offset-2"
                   : seatStyles[seat.status]
               }`}
             >
@@ -89,23 +89,23 @@ function SeatMap({
         })}
       </div>
 
-      <div className="mt-5 flex flex-wrap gap-x-4 gap-y-3 text-xs text-[#61736d]">
+      <div className="mt-5 flex flex-wrap gap-x-5 gap-y-3 text-xs font-medium text-[#5f5f5f]">
         <span className="flex items-center gap-2">
-          <span className="h-3 w-3 rounded-sm bg-[#a9d8c2]" />
+          <span className="h-3.5 w-3.5 rounded-sm border border-[#a8d11e] bg-[#eaff9d]" />
           Tersedia
         </span>
         <span className="flex items-center gap-2">
-          <span className="h-3 w-3 rounded-sm bg-[#efb8b8]" />
+          <span className="h-3.5 w-3.5 rounded-sm border border-[#efb8b8] bg-[#fff0f0]" />
           Digunakan
         </span>
         <span className="flex items-center gap-2">
-          <span className="h-3 w-3 rounded-sm bg-[#f0d38a]" />
+          <span className="h-3.5 w-3.5 rounded-sm border border-[#f0d38a] bg-[#fff7df]" />
           Ditinggalkan sementara
         </span>
       </div>
 
-      <p className="mt-4 text-sm text-[#61736d]">
-        Pilih kursi berwarna hijau untuk menentukan tempat dudukmu.
+      <p className="mt-4 text-sm text-[#5f5f5f]">
+        Pilih kursi berwarna lime untuk menentukan tempat dudukmu.
       </p>
     </div>
   );

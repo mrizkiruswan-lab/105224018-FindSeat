@@ -49,15 +49,11 @@ export default function TempatPage() {
   return (
     <section className="mx-auto min-h-[70vh] max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="max-w-3xl">
-        <p className="text-sm font-bold uppercase tracking-widest text-[#147d64]">
-          Jelajahi fasilitas
-        </p>
-
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-[#163b32] sm:text-4xl">
+        <h1 className="text-3xl font-bold tracking-tight text-[#1a1a1a] sm:text-4xl">
           Cari tempat duduk
         </h1>
 
-        <p className="mt-4 leading-7 text-[#61736d]">
+        <p className="mt-4 leading-7 text-[#5f5f5f]">
           Temukan perpustakaan, ruang belajar, atau coworking space dan
           periksa ketersediaan kursinya.
         </p>
@@ -66,7 +62,7 @@ export default function TempatPage() {
           fallback={
             <p
               role="status"
-              className="mt-4 flex min-h-[46px] items-center rounded-xl border border-[#dce8e2] bg-white px-4 py-3 text-sm text-[#61736d]"
+              className="mt-4 flex min-h-[46px] items-center rounded-2xl border border-[#e4e4e4] bg-white px-4 py-3 text-sm text-[#5f5f5f]"
             >
               Memuat suhu kampus…
             </p>

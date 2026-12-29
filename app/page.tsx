@@ -3,21 +3,21 @@ import Link from "next/link";
 const features = [
   {
     number: "01",
-    title: "Lihat ketersediaan",
+    title: "Cek ketersediaan kursi",
     description:
-      "Ketahui kursi yang tersedia sebelum memilih tempat untuk belajar atau bekerja.",
+      "Ketahui kursi yang tersedia, sedang digunakan, atau ditinggalkan sementara sebelum berangkat.",
   },
   {
     number: "02",
-    title: "Pilih tempat duduk",
+    title: "Check-in dengan QR code",
     description:
-      "Lihat denah kursi dan pilih posisi yang sesuai dengan kebutuhanmu.",
+      "Pilih posisi duduk pada denah dan dapatkan QR code terverifikasi Ed25519 untuk dipindai pengawas.",
   },
   {
     number: "03",
-    title: "Pergi sementara",
+    title: "Batas temporary leave 1 jam",
     description:
-      "Gunakan fitur temporary leave dengan batas waktu agar penggunaan kursi lebih tertib.",
+      "Saat meninggalkan kursi sementara, timer berjalan otomatis. Lewat 1 jam, QR code ditolak dan kursi kembali tersedia.",
   },
 ];
 
@@ -48,52 +48,51 @@ const venues = [
 export default function Home() {
   return (
     <>
-      <section className="overflow-hidden bg-[#edf6f0]">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 md:items-center md:py-24 lg:px-8">
-          <div>
-            <h1 className="max-w-xl text-4xl font-bold leading-tight tracking-tight text-[#163b32] sm:text-5xl">
-              Temukan tempat duduk yang tepat untukmu.
+      <section className="overflow-hidden bg-[#1a1a1a] text-white">
+        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 md:grid-cols-12 md:items-center md:py-24 lg:px-8">
+          <div className="md:col-span-7">
+            <h1 className="max-w-2xl text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
+              Temukan tempat duduk yang tepat{" "}
+              <span className="text-[#c6ef2e]">untukmu.</span>
             </h1>
 
-            <p className="mt-5 max-w-lg text-base leading-7 text-[#61736d] sm:text-lg">
-              Cari tempat belajar, bekerja, atau menunggu. Lihat informasi
-              ketersediaan kursi dan pilih tempat yang sesuai melalui FindSeat.
+            <p className="mt-6 max-w-lg text-base leading-7 text-[#d4d4d4] sm:text-lg">
+              Cari ruang belajar, perpustakaan, atau coworking space. Pilih
+              kursi dari denah, check-in dengan QR code, dan kelola waktu
+              meninggalkan kursi secara tertib.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 href="/tempat"
-                className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#147d64] px-6 py-3 font-semibold text-white transition hover:bg-[#0b5b49]"
+                className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#c6ef2e] px-7 py-3 text-sm font-bold text-[#1a1a1a] transition hover:bg-[#b5dd22] active:bg-[#a3c91a]"
               >
                 Cari Tempat Duduk
               </Link>
 
               <a
                 href="#cara-kerja"
-                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-[#c9dcd1] bg-white px-6 py-3 font-semibold text-[#163b32] transition hover:bg-[#f7faf8]"
+                className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/30 bg-transparent px-7 py-3 text-sm font-semibold text-white transition hover:border-[#c6ef2e] hover:text-[#c6ef2e]"
               >
                 Cara Kerja
               </a>
             </div>
-
-            <p className="mt-5 text-sm text-[#61736d]">
-              Untuk perpustakaan, ruang belajar, coworking space, dan fasilitas
-              publik.
-            </p>
           </div>
 
           <div
-            className="rounded-3xl border border-[#dce8e2] bg-white p-5 shadow-sm sm:p-7"
+            className="rounded-3xl border border-white/10 bg-[#272727] p-5 sm:p-7 md:col-span-5"
             aria-label="Ilustrasi denah kursi"
           >
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-sm text-[#61736d]">Contoh denah</p>
-                <h2 className="mt-1 text-xl font-bold text-[#163b32]">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#d4d4d4]">
+                  Contoh denah
+                </p>
+                <h2 className="mt-1 text-xl font-bold text-white">
                   Ruang Belajar A
                 </h2>
               </div>
-              <span className="rounded-full bg-[#e5f4ed] px-3 py-2 text-xs font-bold text-[#0b5b49]">
+              <span className="rounded-full bg-[#c6ef2e] px-3 py-1 text-xs font-bold text-[#1a1a1a]">
                 Simulasi
               </span>
             </div>
@@ -106,12 +105,12 @@ export default function Home() {
                 return (
                   <div
                     key={index}
-                    className={`flex aspect-square items-center justify-center rounded-xl border-2 text-sm font-bold ${
+                    className={`flex aspect-square items-center justify-center rounded-xl border text-sm font-bold tabular-nums ${
                       occupied
-                        ? "border-[#efb8b8] bg-[#fff0f0] text-[#a52f2f]"
+                        ? "border-red-400/50 bg-red-950/60 text-red-200"
                         : temporary
-                          ? "border-[#f0d38a] bg-[#fff7df] text-[#8a650b]"
-                          : "border-[#a9d8c2] bg-[#e5f4ed] text-[#0b5b49]"
+                          ? "border-amber-300/60 bg-amber-950/60 text-amber-200"
+                          : "border-[#c6ef2e]/70 bg-[#c6ef2e] text-[#1a1a1a]"
                     }`}
                     aria-label={`Kursi ${index + 1}: ${
                       occupied
@@ -127,31 +126,31 @@ export default function Home() {
               })}
             </div>
 
-            <div className="mt-5 flex flex-wrap gap-x-5 gap-y-3 text-xs text-[#61736d]">
+            <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#d4d4d4]">
               <span className="flex items-center gap-2">
                 <span
-                  className="h-3 w-3 rounded-sm bg-[#a9d8c2]"
+                  className="h-3 w-3 rounded-sm bg-[#c6ef2e]"
                   aria-hidden="true"
                 />
                 Tersedia
               </span>
               <span className="flex items-center gap-2">
                 <span
-                  className="h-3 w-3 rounded-sm bg-[#efb8b8]"
+                  className="h-3 w-3 rounded-sm bg-red-400"
                   aria-hidden="true"
                 />
                 Digunakan
               </span>
               <span className="flex items-center gap-2">
                 <span
-                  className="h-3 w-3 rounded-sm bg-[#f0d38a]"
+                  className="h-3 w-3 rounded-sm bg-amber-300"
                   aria-hidden="true"
                 />
-                Ditinggalkan sementara
+                Ditinggalkan
               </span>
             </div>
 
-            <p className="mt-4 rounded-xl bg-[#f7faf8] p-3 text-xs leading-5 text-[#61736d]">
+            <p className="mt-4 rounded-xl bg-black/30 p-3 text-xs leading-5 text-[#d4d4d4]">
               Status kursi di atas merupakan data simulasi untuk demonstrasi
               antarmuka, bukan ketersediaan kursi secara langsung.
             </p>
@@ -164,31 +163,40 @@ export default function Home() {
         className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8"
       >
         <div className="max-w-2xl">
-          <p className="text-sm font-bold uppercase tracking-widest text-[#147d64]">
-            Cara kerja
-          </p>
-          <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#163b32]">
-            Tempat duduk dalam tiga langkah.
+          <h2 className="text-3xl font-bold tracking-tight text-[#1a1a1a] sm:text-4xl">
+            Alur penggunaan FindSeat
           </h2>
-          <p className="mt-4 leading-7 text-[#61736d]">
-            FindSeat dirancang agar pengguna dapat menemukan dan menggunakan
-            kursi dengan alur yang sederhana.
+          <p className="mt-4 leading-7 text-[#5f5f5f]">
+            Dirancang agar pengunjung dan pengawas mengelola penggunaan kursi
+            secara jelas dan tertib.
           </p>
         </div>
 
-        <div className="mt-8 grid gap-5 md:grid-cols-3">
-          {features.map((feature) => (
+        <div className="mt-10 grid gap-5 md:grid-cols-3">
+          {features.map((feature, index) => (
             <article
               key={feature.number}
-              className="rounded-2xl border border-[#dce8e2] bg-white p-6"
+              className={`rounded-3xl border p-7 ${
+                index === 1
+                  ? "border-[#1a1a1a] bg-[#1a1a1a] text-white"
+                  : "border-[#e4e4e4] bg-white text-[#272727]"
+              }`}
             >
-              <span className="text-sm font-bold text-[#147d64]">
-                LANGKAH {feature.number}
+              <span
+                className={`inline-flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold tabular-nums ${
+                  index === 1
+                    ? "bg-[#c6ef2e] text-[#1a1a1a]"
+                    : "bg-[#f2f2f2] text-[#1a1a1a]"
+                }`}
+              >
+                {feature.number}
               </span>
-              <h3 className="mt-4 text-xl font-bold text-[#163b32]">
-                {feature.title}
-              </h3>
-              <p className="mt-3 leading-7 text-[#61736d]">
+              <h3 className="mt-5 text-xl font-bold">{feature.title}</h3>
+              <p
+                className={`mt-3 leading-7 ${
+                  index === 1 ? "text-[#d4d4d4]" : "text-[#5f5f5f]"
+                }`}
+              >
                 {feature.description}
               </p>
             </article>
@@ -196,21 +204,21 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="bg-white py-16">
+      <section className="bg-[#f2f2f2] py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-sm font-bold uppercase tracking-widest text-[#147d64]">
-                Pilihan tempat
-              </p>
-              <h2 className="mt-3 text-3xl font-bold text-[#163b32]">
-                Temukan ruang yang kamu butuhkan.
+              <h2 className="text-3xl font-bold tracking-tight text-[#1a1a1a] sm:text-4xl">
+                Pilihan ruang belajar
               </h2>
+              <p className="mt-2 text-[#5f5f5f]">
+                Masuk untuk melihat ketersediaan kursi secara langsung.
+              </p>
             </div>
 
             <Link
               href="/tempat"
-              className="inline-flex min-h-11 items-center font-semibold text-[#147d64] hover:text-[#0b5b49]"
+              className="inline-flex min-h-11 items-center rounded-full border border-[#1a1a1a] px-6 py-2 text-sm font-bold text-[#1a1a1a] transition hover:bg-[#1a1a1a] hover:text-[#c6ef2e]"
             >
               Lihat semua tempat
             </Link>
@@ -220,28 +228,26 @@ export default function Home() {
             {venues.map((venue) => (
               <article
                 key={venue.name}
-                className="rounded-2xl border border-[#dce8e2] bg-[#f7faf8] p-6"
+                className="rounded-3xl border border-[#e4e4e4] bg-white p-6"
               >
-                <span className="inline-flex rounded-full bg-[#e5f4ed] px-3 py-1 text-xs font-semibold text-[#0b5b49]">
+                <span className="inline-flex rounded-full bg-[#eaff9d] px-3 py-1 text-xs font-bold text-[#1f2910]">
                   {venue.category}
                 </span>
 
-                <h3 className="mt-4 text-xl font-bold text-[#163b32]">
+                <h3 className="mt-4 text-xl font-bold text-[#1a1a1a]">
                   {venue.name}
                 </h3>
 
-                <p className="mt-2 text-sm text-[#61736d]">
-                  {venue.location}
-                </p>
+                <p className="mt-2 text-sm text-[#5f5f5f]">{venue.location}</p>
 
-                <div className="mt-5 border-t border-[#dce8e2] pt-4">
-                  <p className="text-2xl font-bold text-[#147d64]">
+                <div className="mt-5 border-t border-[#e4e4e4] pt-4">
+                  <p className="text-2xl font-bold tabular-nums text-[#1a1a1a]">
                     {venue.available}{" "}
-                    <span className="text-sm font-medium text-[#61736d]">
+                    <span className="text-sm font-medium text-[#5f5f5f]">
                       dari {venue.total} kursi tersedia
                     </span>
                   </p>
-                  <p className="mt-2 text-xs text-[#61736d]">
+                  <p className="mt-2 text-xs text-[#5f5f5f]">
                     Contoh data untuk tampilan awal
                   </p>
                 </div>
@@ -252,17 +258,17 @@ export default function Home() {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="rounded-3xl bg-[#163b32] px-6 py-10 text-white sm:px-10 sm:py-12">
-          <h2 className="text-2xl font-bold sm:text-3xl">
-            Tidak perlu bingung mencari kursi kosong.
+        <div className="rounded-3xl bg-[#1a1a1a] px-6 py-12 text-white sm:px-12">
+          <h2 className="max-w-xl text-3xl font-bold tracking-tight sm:text-4xl">
+            Siap memilih tempat dudukmu?
           </h2>
-          <p className="mt-3 max-w-2xl leading-7 text-[#d3e6dc]">
-            Mulai dengan memilih tempat dan melihat simulasi ketersediaan kursi
-            melalui FindSeat.
+          <p className="mt-3 max-w-2xl leading-7 text-[#d4d4d4]">
+            Masuk ke akun FindSeat untuk melihat status kursi terbaru, melakukan
+            check-in, dan menyimpan bukti QR code.
           </p>
           <Link
             href="/tempat"
-            className="mt-6 inline-flex min-h-12 items-center rounded-xl bg-white px-6 py-3 font-semibold text-[#163b32] hover:bg-[#e5f4ed]"
+            className="mt-7 inline-flex min-h-12 items-center rounded-full bg-[#c6ef2e] px-7 py-3 text-sm font-bold text-[#1a1a1a] transition hover:bg-[#b5dd22]"
           >
             Jelajahi Tempat
           </Link>

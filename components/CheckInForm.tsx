@@ -205,7 +205,7 @@ export default function CheckInForm({
       <button
         type="submit"
         disabled={isSubmitting}
-        className="mt-6 min-h-12 w-full rounded-xl bg-[#147d64] px-5 py-3 font-semibold text-white transition hover:bg-[#0b5b49] disabled:cursor-not-allowed disabled:opacity-60"
+        className="mt-6 min-h-12 w-full rounded-full bg-[#c6ef2e] px-5 py-3 text-sm font-bold text-[#1a1a1a] transition hover:bg-[#b5dd22] active:bg-[#a3c91a] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isSubmitting ? "Menyimpan..." : "Konfirmasi Check-in"}
       </button>
