@@ -273,6 +273,26 @@ Diuji menggunakan Chromium Playwright (`412×823`, `deviceScaleFactor: 1.75`, CD
 - [`scripts/median-lh.mjs`](../../scripts/median-lh.mjs)
 - File JSON mentah di `docs/praktikum/perf/raw/*.report.json` diabaikan oleh `.gitignore`.
 
+### Tangkapan Layar Bukti
+
+**1. Lighthouse Median — `/tempat` (Sebelum Optimasi)**
+![Lighthouse Baseline /tempat](./evidence/modul-14/01-lighthouse-baseline-tempat.png)
+
+**2. Lighthouse Median — `/tempat` (Sesudah Optimasi)**
+![Lighthouse After /tempat](./evidence/modul-14/02-lighthouse-after-tempat.png)
+
+**3. Lighthouse Median — `/tempat/perpustakaan-kampus` (Sebelum Optimasi)**
+![Lighthouse Baseline Detail](./evidence/modul-14/03-lighthouse-baseline-detail.png)
+
+**4. Lighthouse Median — `/tempat/perpustakaan-kampus` (Sesudah Optimasi)**
+![Lighthouse After Detail](./evidence/modul-14/04-lighthouse-after-detail.png)
+
+**5. Halaman Katalog `/tempat` (Build Produksi)**
+![Halaman Katalog /tempat](./evidence/modul-14/05-halaman-katalog-tempat.png)
+
+**6. Halaman Detail `/tempat/perpustakaan-kampus` — Kursi 01 dipilih & `CheckInForm` dimuat dinamis**
+![Halaman Detail Dynamic CheckInForm](./evidence/modul-14/06-halaman-detail-dynamic-checkin.png)
+
 ## 18. Langkah Deployment
 
 1. Pastikan seluruh pemeriksaan lokal dan CI lulus pada branch `Week-14` (lint, `tsc --noEmit`, unit, integrasi, build standalone).
