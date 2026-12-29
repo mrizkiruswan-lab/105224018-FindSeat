@@ -9,7 +9,7 @@ type VenueCardProps = {
 
 function VenueCard({ venue }: VenueCardProps) {
   return (
-    <article className="flex h-full flex-col rounded-3xl border border-[#e4e4e4] bg-white p-6 transition hover:border-[#1a1a1a]">
+    <article className="tilt-card-3d flex h-full flex-col rounded-3xl border border-[#e4e4e4] bg-white p-6 hover:border-[#1a1a1a]">
       <div className="flex items-start justify-between gap-3">
         <span className="rounded-full bg-[#eaff9d] px-3 py-1 text-xs font-bold text-[#1f2910]">
           {venue.category}
@@ -47,7 +47,7 @@ function VenueCard({ venue }: VenueCardProps) {
 
       <Link
         href={`/tempat/${venue.slug}`}
-        className="mt-5 inline-flex min-h-12 items-center justify-center rounded-full bg-[#c6ef2e] px-5 py-3 text-sm font-bold text-[#1a1a1a] transition hover:bg-[#b5dd22] active:bg-[#a3c91a]"
+        className="btn-3d-lime mt-5 inline-flex min-h-12 items-center justify-center rounded-full bg-[#c6ef2e] px-5 py-3 text-sm font-bold text-[#1a1a1a] hover:bg-[#b5dd22]"
       >
         Lihat Denah Kursi
       </Link>

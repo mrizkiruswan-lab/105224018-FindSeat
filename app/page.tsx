@@ -65,7 +65,7 @@ export default function Home() {
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 href="/tempat"
-                className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#c6ef2e] px-7 py-3 text-sm font-bold text-[#1a1a1a] transition hover:bg-[#b5dd22] active:bg-[#a3c91a]"
+                className="btn-3d-lime inline-flex min-h-12 items-center justify-center rounded-full bg-[#c6ef2e] px-7 py-3 text-sm font-bold text-[#1a1a1a] hover:bg-[#b5dd22]"
               >
                 Cari Tempat Duduk
               </Link>
@@ -79,8 +79,9 @@ export default function Home() {
             </div>
           </div>
 
+          <div className="perspective-stage md:col-span-5">
           <div
-            className="rounded-3xl border border-white/10 bg-[#272727] p-5 sm:p-7 md:col-span-5"
+            className="hero-card-3d rounded-3xl border border-white/15 bg-[#272727] p-5 sm:p-7"
             aria-label="Ilustrasi denah kursi"
           >
             <div className="flex items-center justify-between gap-3">
@@ -105,7 +106,7 @@ export default function Home() {
                 return (
                   <div
                     key={index}
-                    className={`flex aspect-square items-center justify-center rounded-xl border text-sm font-bold tabular-nums ${
+                    className={`seat-key-3d flex aspect-square items-center justify-center rounded-xl border text-sm font-bold tabular-nums ${
                       occupied
                         ? "border-red-400/50 bg-red-950/60 text-red-200"
                         : temporary
@@ -154,6 +155,7 @@ export default function Home() {
               Status kursi di atas merupakan data simulasi untuk demonstrasi
               antarmuka, bukan ketersediaan kursi secara langsung.
             </p>
+          </div>
           </div>
         </div>
       </section>

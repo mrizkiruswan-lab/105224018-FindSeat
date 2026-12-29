@@ -12,14 +12,14 @@ export default function FormHapusItem({ id }: { id: string }) {
       <button
         type="submit"
         disabled={sedangMemproses}
-        className="rounded-lg bg-red-600 px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
+        className="min-h-10 rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
       >
         {sedangMemproses ? "Menghapus..." : "Hapus item"}
       </button>
       {hasil.pesan && (
         <p
           role={hasil.berhasil ? "status" : "alert"}
-          className="mt-2 text-sm text-gray-600"
+          className="mt-2 text-sm text-[#5f5f5f]"
         >
           {hasil.pesan}
         </p>

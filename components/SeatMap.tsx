@@ -72,7 +72,7 @@ function SeatMap({
                     : seat.status
               }`}
               onClick={() => onSelect(seat.id)}
-              className={`flex aspect-square min-h-14 flex-col items-center justify-center rounded-2xl border-2 text-sm font-bold tabular-nums transition focus-visible:outline-offset-2 ${
+              className={`seat-key-3d flex aspect-square min-h-14 flex-col items-center justify-center rounded-2xl border-2 text-sm font-bold tabular-nums focus-visible:outline-offset-2 ${
                 selected
                   ? "border-[#1a1a1a] bg-[#1a1a1a] text-[#c6ef2e] ring-2 ring-[#c6ef2e] ring-offset-2"
                   : seatStyles[seat.status]

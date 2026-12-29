@@ -3,6 +3,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
+import BackButton from "@/components/BackButton";
 import SeatMap from "@/components/SeatMap";
 import type { SeatStatus } from "@/lib/types";
 
@@ -77,6 +78,10 @@ export default function DetailTempatClient({
   return (
     <div className="min-h-screen bg-[#fafafa] px-4 py-10 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
+        <div className="mb-6">
+          <BackButton href="/tempat" label="Kembali ke Daftar Tempat" />
+        </div>
+
         <section className="mb-8">
           <span className="inline-flex rounded-full bg-[#eaff9d] px-3 py-1 text-xs font-bold text-[#1f2910]">
             {venue.category}
