@@ -1,6 +1,7 @@
 
 import Link from "next/link";
 import { Suspense } from "react";
+import FindSeatLogo from "@/components/FindSeatLogo";
 import TautanNav from "@/components/TautanNav";
 import HeaderAuth from "@/components/HeaderAuth";
 
@@ -10,24 +11,10 @@ export default function SiteHeader() {
       <div className="mx-auto flex min-h-20 max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:flex-nowrap sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-3 rounded-lg"
+          className="shrink-0 rounded-xl"
           aria-label="FindSeat, halaman beranda"
         >
-          <span
-            aria-hidden="true"
-            className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#c6ef2e] text-xl font-extrabold text-[#1a1a1a]"
-          >
-            F
-          </span>
-
-          <span>
-            <span className="block font-[var(--font-montserrat)] text-lg font-bold tracking-tight text-white sm:text-xl">
-              FindSeat
-            </span>
-            <span className="block text-xs text-[#d4d4d4] sm:text-sm">
-              Temukan tempat dudukmu
-            </span>
-          </span>
+          <FindSeatLogo size={42} variant="dark" showTagline />
         </Link>
 
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">

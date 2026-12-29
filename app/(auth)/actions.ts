@@ -48,7 +48,7 @@ export async function daftar(
     throw error;
   }
 
-  redirect("/dasbor");
+  redirect("/");
 }
 
 export async function masuk(
@@ -63,11 +63,18 @@ export async function masuk(
     return { pesan: "Email atau kata sandi salah." };
   }
 
+  let tujuan = "/";
+
   try {
-    await auth.api.signInEmail({
+    const result = await auth.api.signInEmail({
       body: hasilValidasi.data,
       headers: await headers(),
     });
+    const role = (result as { user?: { role?: string | null } } | null)?.user
+      ?.role;
+    if (role === "ADMIN") {
+      tujuan = "/admin/venues";
+    }
   } catch (error) {
     if (isAPIError(error)) {
       return { pesan: "Email atau kata sandi salah." };
@@ -76,7 +83,7 @@ export async function masuk(
     throw error;
   }
 
-  redirect("/dasbor");
+  redirect(tujuan);
 }
 
 export async function keluar(): Promise<void> {

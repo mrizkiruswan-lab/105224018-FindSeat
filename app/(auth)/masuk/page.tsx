@@ -8,7 +8,7 @@ export default async function HalamanMasuk() {
   const session = await auth();
 
   if (session?.user) {
-    redirect("/dasbor");
+    redirect(session.user.role === "ADMIN" ? "/admin/venues" : "/");
   }
 
   return (
