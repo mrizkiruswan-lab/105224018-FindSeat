@@ -8,7 +8,7 @@ export default async function HalamanDaftar() {
   const session = await auth();
 
   if (session?.user) {
-    redirect("/dasbor");
+    redirect("/");
   }
 
   return (

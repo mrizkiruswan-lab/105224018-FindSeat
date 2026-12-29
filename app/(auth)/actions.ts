@@ -48,7 +48,7 @@ export async function daftar(
     throw error;
   }
 
-  redirect("/dasbor");
+  redirect("/");
 }
 
 export async function masuk(
@@ -76,7 +76,7 @@ export async function masuk(
     throw error;
   }
 
-  redirect("/dasbor");
+  redirect("/");
 }
 
 export async function keluar(): Promise<void> {
