@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { requireAuth } from "@/lib/auth/authorization";
 import DetailTempatClient from "./DetailTempatClient";
 
 export const instant = false;
@@ -11,6 +12,7 @@ export default async function DetailTempatPage({
   params: Promise<{ id: string }>;
 }) {
   await connection();
+  await requireAuth();
 
   const { id } = await params;
 

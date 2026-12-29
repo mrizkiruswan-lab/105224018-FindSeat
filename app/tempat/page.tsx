@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { daftarVenuePublik } from "@/lib/layanan/venue";
+import { requireAuth } from "@/lib/auth/authorization";
 import KartuCuaca from "@/components/KartuCuaca";
 import VenueListClient from "./VenueListClient";
 
@@ -8,6 +9,7 @@ export const instant = false;
 
 async function CatalogSection() {
   await connection();
+  await requireAuth();
 
   const { items, diambilPada } = await daftarVenuePublik();
   const waktuDiambil = new Date(diambilPada).toLocaleTimeString("id-ID", {
