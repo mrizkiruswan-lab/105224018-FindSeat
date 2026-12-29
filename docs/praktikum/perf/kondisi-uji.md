@@ -17,7 +17,8 @@ Dokumen ini mencatat seluruh parameter lingkungan pengujian agar pengukuran sebe
 |---|---|---|
 | Build produksi lokal — Katalog | `http://127.0.0.1:3200/tempat` | Diukur (5 pengulangan, sebelum & sesudah) |
 | Build produksi lokal — Detail tempat | `http://127.0.0.1:3200/tempat/perpustakaan-kampus` | Diukur (5 pengulangan, sebelum & sesudah) |
-| URL produksi (Render + Neon) | `[Belum tersedia — menunggu deployment Modul 13]` | Belum dilakukan |
+| URL produksi — Katalog (Vercel + Neon) | `https://findseat-platform.vercel.app/tempat` | Diukur (5 pengulangan, sesudah optimasi) |
+| URL produksi — Detail tempat (Vercel + Neon) | `https://findseat-platform.vercel.app/tempat/perpustakaan-kampus` | Diukur (5 pengulangan, sesudah optimasi) |
 
 > Catatan: Seluruh pengujian lokal dijalankan pada **build produksi standalone** (`npm run build` lalu `node .next/standalone/server.js` setelah menyalin `.next/static` dan `public`), **bukan** `next dev`.
 
@@ -113,7 +114,7 @@ Set environment variable berikut secara lokal (jangan aktifkan permanen di produ
 PRISMA_LOG_QUERIES=1
 ```
 
-## 7. Pengukuran yang Belum Dapat Dilakukan Secara Otomatis
+## 7. Catatan Pengukuran URL Produksi & INP
 
-- **URL Produksi sebelum & sesudah optimasi:** URL deployment publik (Render + Neon) belum tersedia pada Modul 13 sehingga belum dapat diukur.
+- **URL Produksi sesudah optimasi (Vercel + Neon):** Sudah live (`https://findseat-platform.vercel.app`, `/api/health` → `200 {"status":"ok","database":"connected"}`) dan sudah diukur dengan 5 pengulangan Lighthouse CLI `13.9.1`. Catatan objektif: deployment produksi *sebelum optimasi* tidak tersedia karena deployment publik pertama dilakukan setelah PR #19 (`Week-14`) di-merge ke `master`.
 - **INP interaksi nyata (terverifikasi lokal via Chromium Playwright):** Telah diukur pada build produksi standalone dengan CDP `Emulation.setCPUThrottlingRate: 4` dan `PerformanceObserver` (`durationThreshold: 16`) dengan hasil **`56 ms`** (`good`) baik di `/tempat` maupun `/tempat/perpustakaan-kampus`. Screenshot flame chart Chrome DevTools dapat ditambahkan manual bila diminta oleh asisten praktikum.

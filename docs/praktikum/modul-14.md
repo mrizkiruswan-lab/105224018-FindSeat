@@ -37,7 +37,7 @@ Seluruh detail lingkungan pengujian terdokumentasi di [`docs/praktikum/perf/kond
 - **Throttling:** Preset mobile Lighthouse default (Simulated Slow 4G, RTT `150 ms`, CPU `4×`, `412×823`)
 - **Pengulangan:** 5 kali per halaman per fase (dengan 1 permintaan *warm-up*)
 - **Agregasi:** Median via [`scripts/median-lh.mjs`](../../scripts/median-lh.mjs)
-- **URL produksi publik:** *Belum tersedia (menunggu deployment Render + Neon pada Modul 13).*
+- **URL produksi publik:** `https://findseat-platform.vercel.app` (Vercel Hobby + Neon PostgreSQL Singapore, `/api/health` → `200 {"status":"ok","database":"connected"}`). *Catatan: URL produksi sebelum optimasi tidak tersedia karena deployment publik pertama dilakukan setelah PR #19 (`Week-14`) di-merge ke `master`.*
 
 ## 4. Hasil Pengukuran Sebelum Optimasi (Baseline)
 
@@ -253,6 +253,38 @@ Diuji menggunakan Chromium Playwright (`412×823`, `deviceScaleFactor: 1.75`, CD
   {"event":"web_vital","timestamp":"2026-12-29T10:51:54.134Z","name":"LCP","value":244,"rating":"good","id":"v6-1798541512779-8804372751027","pathname":"/tempat/perpustakaan-kampus","delta":244,"navigationType":"navigate"}
   ```
 
+### D. Hasil Pengukuran URL Produksi Publik (Sesudah Optimasi — Vercel + Neon)
+
+Diuji pada `https://findseat-platform.vercel.app` (PR #19 `Week-14` sudah di-merge ke `master`, terhubung ke Neon PostgreSQL Singapore).
+
+#### 1. `https://findseat-platform.vercel.app/tempat` — Median 5 Run
+Laporan HTML median: [`docs/praktikum/perf/prod-tempat-median.html`](./perf/prod-tempat-median.html)
+
+| Run | Score | LCP (ms) | TBT (ms) | CLS |
+|---|---:|---:|---:|---:|
+| 1 | 100 | 1197 | 87 | 0.0000 |
+| 2 | 100 | 919 | 64 | 0.0000 |
+| 3 | 100 | 909 | 0 | 0.0000 |
+| 4 | 100 | 912 | 0 | 0.0000 |
+| 5 | 100 | 902 | 60 | 0.0000 |
+| **Median** | **100.0** | **912** | **60** | **0.0000** |
+
+Metrik tambahan median: FCP `912 ms`, TTFB `29 ms`, JS Transfer `153.26 KiB`, Total Byte Weight `186.39 KiB`.
+
+#### 2. `https://findseat-platform.vercel.app/tempat/perpustakaan-kampus` — Median 5 Run
+Laporan HTML median: [`docs/praktikum/perf/prod-detail-median.html`](./perf/prod-detail-median.html)
+
+| Run | Score | LCP (ms) | TBT (ms) | CLS |
+|---|---:|---:|---:|---:|
+| 1 | 99 | 916 | 124 | 0.0000 |
+| 2 | 100 | 919 | 19 | 0.0000 |
+| 3 | 100 | 914 | 42 | 0.0000 |
+| 4 | 100 | 916 | 0 | 0.0000 |
+| 5 | 100 | 930 | 0 | 0.0000 |
+| **Median** | **100.0** | **916** | **19** | **0.0000** |
+
+Metrik tambahan median: FCP `916 ms`, TTFB `30 ms`, JS Transfer `155.36 KiB`, Total Byte Weight `189.15 KiB`.
+
 ## 16. Analisis Hasil dan Regresi
 
 - **Core Web Vitals:** Ketiga Core Web Vitals berada pada kategori **Baik** — **LCP** (`757 ms` / `758 ms`, ≤ `2500 ms`), **INP** (`56 ms` / `56 ms`, ≤ `200 ms`), dan **CLS** (`0.0011` / `0.0000`, ≤ `0.1`).
@@ -292,6 +324,12 @@ Diuji menggunakan Chromium Playwright (`412×823`, `deviceScaleFactor: 1.75`, CD
 
 **6. Halaman Detail `/tempat/perpustakaan-kampus` — Kursi 01 dipilih & `CheckInForm` dimuat dinamis**
 ![Halaman Detail Dynamic CheckInForm](./evidence/modul-14/06-halaman-detail-dynamic-checkin.png)
+
+**7. Lighthouse Median Produksi — `https://findseat-platform.vercel.app/tempat`**
+![Lighthouse Production /tempat](./evidence/modul-14/07-lighthouse-prod-tempat.png)
+
+**8. Lighthouse Median Produksi — `https://findseat-platform.vercel.app/tempat/perpustakaan-kampus`**
+![Lighthouse Production Detail](./evidence/modul-14/08-lighthouse-prod-detail.png)
 
 ## 18. Langkah Deployment
 
