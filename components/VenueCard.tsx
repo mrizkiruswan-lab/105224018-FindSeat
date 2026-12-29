@@ -11,10 +11,14 @@ type VenueCardProps = {
 
 function VenueCard({ venue }: VenueCardProps) {
   const imageSrc = getVenueImage(venue.slug, venue.category);
+  const pct =
+    venue.totalSeats > 0
+      ? Math.round((venue.availableSeats / venue.totalSeats) * 100)
+      : 0;
 
   return (
-    <article className="tilt-card-3d flex h-full flex-col overflow-hidden rounded-3xl border border-[#e4e4e4] bg-white hover:border-[#1a1a1a]">
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#e4e4e4]">
+    <article className="tilt-card-3d flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#1d1d1d] text-white hover:border-[#c6ef2e]/60">
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#272727]">
         <Image
           src={imageSrc}
           alt={`Suasana kursi dan ruangan di ${venue.name}`}
@@ -22,42 +26,49 @@ function VenueCard({ venue }: VenueCardProps) {
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           className="object-cover"
         />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1d1d1d] via-transparent to-transparent"
+        />
+        <span className="absolute left-4 top-4 rounded-full bg-[#c6ef2e] px-3 py-1 text-xs font-bold text-[#1a1a1a]">
+          {venue.category}
+        </span>
+        <span className="absolute right-4 top-4 rounded-full bg-black/60 px-3 py-1 text-xs font-bold tabular-nums text-white backdrop-blur-sm">
+          {venue.totalSeats} kursi
+        </span>
       </div>
 
       <div className="flex flex-1 flex-col p-6">
-        <div className="flex items-start justify-between gap-3">
-          <span className="rounded-full bg-[#eaff9d] px-3 py-1 text-xs font-bold text-[#1f2910]">
-            {venue.category}
-          </span>
-
-          <span className="text-xs font-semibold tabular-nums text-[#5f5f5f]">
-            {venue.totalSeats} kursi
-          </span>
-        </div>
-
-        <h2 className="mt-4 text-xl font-bold text-[#1a1a1a]">
+        <h2 className="text-xl font-bold text-white">
           {venue.name}
         </h2>
 
-        <p className="mt-2 text-sm text-[#5f5f5f]">
+        <p className="mt-1.5 text-sm text-[#d4d4d4]">
           {venue.location}
         </p>
 
-        <p className="mt-3 flex-1 text-sm leading-6 text-[#5f5f5f]">
+        <p className="mt-3 flex-1 text-sm leading-6 text-[#b5b5b5]">
           {venue.description}
         </p>
 
-        <div className="mt-5 rounded-2xl bg-[#f2f2f2] p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#5f5f5f]">
-            Kursi tersedia
-          </p>
-
-          <p className="mt-1 text-2xl font-bold tabular-nums text-[#1a1a1a]">
-            {venue.availableSeats}{" "}
-            <span className="text-sm font-medium text-[#5f5f5f]">
-              dari {venue.totalSeats} kursi
+        <div className="mt-5 rounded-2xl border border-white/10 bg-[#141414] p-4">
+          <div className="flex items-baseline justify-between gap-2">
+            <p className="text-2xl font-bold tabular-nums text-[#c6ef2e]">
+              {venue.availableSeats}
+              <span className="ml-1.5 text-sm font-medium text-[#d4d4d4]">
+                / {venue.totalSeats} kursi
+              </span>
+            </p>
+            <span className="text-xs font-bold tabular-nums text-[#d4d4d4]">
+              {pct}% kosong
             </span>
-          </p>
+          </div>
+          <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/10">
+            <div
+              className="h-full rounded-full bg-[#c6ef2e]"
+              style={{ width: `${pct}%` }}
+            />
+          </div>
         </div>
 
         <Link

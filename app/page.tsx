@@ -223,67 +223,95 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="bg-[#f2f2f2] py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="relative overflow-hidden bg-[#111111] py-20 text-white">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-32 right-0 h-96 w-96 rounded-full bg-[#c6ef2e]/10 blur-3xl"
+        />
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h2 className="text-3xl font-bold tracking-tight text-[#1a1a1a] sm:text-4xl">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#c6ef2e]">
+                Pilihan lokasi
+              </p>
+              <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
                 Pilihan ruang belajar
               </h2>
-              <p className="mt-2 text-[#5f5f5f]">
+              <p className="mt-2 text-[#d4d4d4]">
                 Masuk untuk melihat ketersediaan kursi secara langsung.
               </p>
             </div>
 
             <Link
               href="/tempat"
-              className="inline-flex min-h-11 items-center rounded-full border border-[#1a1a1a] px-6 py-2 text-sm font-bold text-[#1a1a1a] transition hover:bg-[#1a1a1a] hover:text-[#c6ef2e]"
+              className="btn-3d-lime inline-flex min-h-11 items-center rounded-full bg-[#c6ef2e] px-6 py-2 text-sm font-bold text-[#1a1a1a] hover:bg-[#b5dd22]"
             >
               Lihat semua tempat
             </Link>
           </div>
 
-          <div className="mt-8 grid gap-6 md:grid-cols-3">
-            {venues.map((venue) => (
-              <article
-                key={venue.name}
-                className="tilt-card-3d overflow-hidden rounded-3xl border border-[#e4e4e4] bg-white"
-              >
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#e4e4e4]">
-                  <Image
-                    src={venue.image}
-                    alt={`Suasana kursi dan ruangan di ${venue.name}`}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 33vw"
-                    className="object-cover"
-                  />
-                </div>
-
-                <div className="p-6">
-                  <span className="inline-flex rounded-full bg-[#eaff9d] px-3 py-1 text-xs font-bold text-[#1f2910]">
-                    {venue.category}
-                  </span>
-
-                  <h3 className="mt-4 text-xl font-bold text-[#1a1a1a]">
-                    {venue.name}
-                  </h3>
-
-                  <p className="mt-2 text-sm text-[#5f5f5f]">{venue.location}</p>
-
-                  <div className="mt-5 border-t border-[#e4e4e4] pt-4">
-                    <p className="text-2xl font-bold tabular-nums text-[#1a1a1a]">
-                      {venue.available}{" "}
-                      <span className="text-sm font-medium text-[#5f5f5f]">
-                        dari {venue.total} kursi tersedia
-                      </span>
-                    </p>
-                    <p className="mt-2 text-xs text-[#5f5f5f]">
-                      Contoh data untuk tampilan awal
-                    </p>
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {venues.map((venue) => {
+              const pct = Math.round((venue.available / venue.total) * 100);
+              return (
+                <article
+                  key={venue.name}
+                  className="tilt-card-3d group overflow-hidden rounded-3xl border border-white/10 bg-[#1d1d1d] hover:border-[#c6ef2e]/60"
+                >
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#272727]">
+                    <Image
+                      src={venue.image}
+                      alt={`Suasana kursi dan ruangan di ${venue.name}`}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      className="object-cover"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1d1d1d] via-transparent to-transparent"
+                    />
+                    <span className="absolute left-4 top-4 inline-flex rounded-full bg-[#c6ef2e] px-3 py-1 text-xs font-bold text-[#1a1a1a]">
+                      {venue.category}
+                    </span>
                   </div>
-                </div>
-              </article>
-            ))}
+
+                  <div className="p-6">
+                    <h3 className="text-xl font-bold text-white">
+                      {venue.name}
+                    </h3>
+
+                    <p className="mt-1.5 text-sm text-[#d4d4d4]">
+                      {venue.location}
+                    </p>
+
+                    <div className="mt-5 rounded-2xl border border-white/10 bg-[#141414] p-4">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <p className="text-2xl font-bold tabular-nums text-[#c6ef2e]">
+                          {venue.available}
+                          <span className="ml-1.5 text-sm font-medium text-[#d4d4d4]">
+                            / {venue.total} kursi
+                          </span>
+                        </p>
+                        <span className="text-xs font-bold tabular-nums text-[#d4d4d4]">
+                          {pct}% kosong
+                        </span>
+                      </div>
+
+                      <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/10">
+                        <div
+                          className="h-full rounded-full bg-[#c6ef2e] transition-all duration-500"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+
+                      <p className="mt-2.5 text-xs text-[#b5b5b5]">
+                        Contoh data tampilan awal
+                      </p>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>
