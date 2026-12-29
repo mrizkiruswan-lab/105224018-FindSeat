@@ -31,6 +31,7 @@ type VenueDetail = {
     id: string;
     number: number;
     status: SeatStatus;
+    leaveExpiresAt?: string | null;
   }[];
 };
 

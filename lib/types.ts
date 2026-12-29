@@ -7,6 +7,7 @@ export type Seat = {
   id: string;
   number: number;
   status: SeatStatus;
+  leaveExpiresAt?: string | null;
 };
 
 export type Venue = {

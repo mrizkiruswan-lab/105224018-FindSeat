@@ -6,6 +6,7 @@ import { requireAuth } from "@/lib/auth/authorization";
 import { checkInIdSchema } from "@/lib/validations/check-in";
 import { getSigningKey, verifyCanonicalPayload } from "@/lib/crypto/signing";
 import CheckInQRCode from "@/components/CheckInQRCode";
+import CheckInStatusControls from "@/components/CheckInStatusControls";
 
 export const instant = false;
 
@@ -35,8 +36,11 @@ export default async function CheckInReceiptPage({
     where,
     select: {
       id: true,
+      seatId: true,
       checkedInAt: true,
       checkedOutAt: true,
+      leftAt: true,
+      leaveExpiresAt: true,
       signedPayload: true,
       signature: true,
       signingKeyId: true,
@@ -60,6 +64,30 @@ export default async function CheckInReceiptPage({
     notFound();
   }
 
+  // Otomatis tolak QR dan bebaskan kursi jika batas temporary leave 1 jam terlampaui.
+  let isCheckedOut = Boolean(checkIn.checkedOutAt);
+  let leaveExpiresAt = checkIn.leaveExpiresAt;
+  let autoRejected = false;
+
+  if (!isCheckedOut && checkIn.leftAt && leaveExpiresAt) {
+    const now = new Date();
+    if (now.getTime() > leaveExpiresAt.getTime()) {
+      await prisma.$transaction([
+        prisma.checkIn.update({
+          where: { id: checkIn.id },
+          data: { checkedOutAt: now },
+        }),
+        prisma.seat.update({
+          where: { id: checkIn.seatId },
+          data: { status: "tersedia" },
+        }),
+      ]);
+      isCheckedOut = true;
+      leaveExpiresAt = null;
+      autoRejected = true;
+    }
+  }
+
   let signatureValid = false;
   if (checkIn.signedPayload && checkIn.signature && checkIn.signingKeyId) {
     try {
@@ -81,6 +109,22 @@ export default async function CheckInReceiptPage({
     dateStyle: "long",
     timeStyle: "short",
   });
+
+  const isOnLeave = !isCheckedOut && Boolean(leaveExpiresAt);
+  const statusLabel = isCheckedOut
+    ? autoRejected
+      ? "Ditolak (Lewat 1 Jam)"
+      : "Selesai"
+    : isOnLeave
+      ? "Ditinggalkan Sementara"
+      : "Aktif";
+  const statusStyle = isCheckedOut
+    ? autoRejected
+      ? "bg-red-100 text-red-800"
+      : "bg-slate-100 text-slate-700"
+    : isOnLeave
+      ? "bg-amber-100 text-amber-800"
+      : "bg-[#e5f4ed] text-[#0b5b49]";
 
   return (
     <section className="mx-auto max-w-2xl px-4 py-12 sm:px-6 lg:px-8">
@@ -113,13 +157,9 @@ export default async function CheckInReceiptPage({
             </dt>
             <dd className="mt-1">
               <span
-                className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
-                  checkIn.checkedOutAt
-                    ? "bg-slate-100 text-slate-700"
-                    : "bg-[#e5f4ed] text-[#0b5b49]"
-                }`}
+                className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${statusStyle}`}
               >
-                {checkIn.checkedOutAt ? "Selesai" : "Aktif"}
+                {statusLabel}
               </span>
             </dd>
           </div>
@@ -150,6 +190,15 @@ export default async function CheckInReceiptPage({
             </dd>
           </div>
         </dl>
+      </div>
+
+      <div className="mt-6">
+        <CheckInStatusControls
+          checkInId={checkIn.id}
+          isCheckedOut={isCheckedOut}
+          leaveExpiresAt={leaveExpiresAt ? leaveExpiresAt.toISOString() : null}
+          autoRejected={autoRejected}
+        />
       </div>
 
       <div className="mt-6">
