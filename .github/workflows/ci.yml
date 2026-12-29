@@ -1,0 +1,100 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: "true"
+  DATABASE_URL: postgresql://findseat:ci_ephemeral_only@127.0.0.1:5432/findseat_uji
+  BETTER_AUTH_URL: http://127.0.0.1:3100
+  CUACA_API_URL: https://api.open-meteo.com/v1/forecast
+
+jobs:
+  verify:
+    name: Lint, Typecheck, Test, Build, E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: findseat
+          POSTGRES_PASSWORD: ci_ephemeral_only
+          POSTGRES_DB: findseat_uji
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U findseat -d findseat_uji"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npx prisma generate
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      - name: Deploy migrations to test database
+        run: npx prisma migrate deploy
+
+      - name: Generate ephemeral CI test secrets
+        run: |
+          AUTH_SECRET="$(node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))")"
+          TEST_PWD="CiUji$(node -e "console.log(require('node:crypto').randomBytes(12).toString('hex'))")"
+          echo "::add-mask::$AUTH_SECRET"
+          echo "::add-mask::$TEST_PWD"
+          echo "BETTER_AUTH_SECRET=$AUTH_SECRET" >> "$GITHUB_ENV"
+          echo "SANDI_UJI=$TEST_PWD" >> "$GITHUB_ENV"
+
+      - name: Run Vitest (unit & integration)
+        run: npm run test:run
+
+      - name: Build Next.js application
+        run: npm run build
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Reset and seed test database for E2E
+        run: |
+          npx prisma migrate reset --force
+          node --conditions=react-server --import tsx prisma/seed-uji.ts
+
+      - name: Run Playwright E2E tests
+        run: npx playwright test
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
