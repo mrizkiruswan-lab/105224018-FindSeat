@@ -51,11 +51,7 @@ export default function Home() {
       <section className="overflow-hidden bg-[#edf6f0]">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 md:items-center md:py-24 lg:px-8">
           <div>
-            <span className="inline-flex rounded-full border border-[#c9e5d7] bg-white px-4 py-2 text-sm font-semibold text-[#147d64]">
-              Tempat duduk, lebih mudah ditemukan
-            </span>
-
-            <h1 className="mt-6 max-w-xl text-4xl font-bold leading-tight tracking-tight text-[#163b32] sm:text-5xl">
+            <h1 className="max-w-xl text-4xl font-bold leading-tight tracking-tight text-[#163b32] sm:text-5xl">
               Temukan tempat duduk yang tepat untukmu.
             </h1>
 
@@ -216,7 +212,7 @@ export default function Home() {
               href="/tempat"
               className="inline-flex min-h-11 items-center font-semibold text-[#147d64] hover:text-[#0b5b49]"
             >
-              Lihat semua tempat →
+              Lihat semua tempat
             </Link>
           </div>
 

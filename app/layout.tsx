@@ -5,7 +5,7 @@ import SiteFooter from "@/components/SiteFooter";
 import WebVitalsReporter from "@/components/WebVitalsReporter";
 
 export const metadata: Metadata = {
-  title: "FindSeat — Temukan Tempat Dudukmu",
+  title: "FindSeat: Temukan Tempat Dudukmu",
   description:
     "Cari dan pilih tempat duduk yang tersedia di perpustakaan, ruang belajar, dan coworking space.",
 };

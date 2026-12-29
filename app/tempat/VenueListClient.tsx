@@ -73,7 +73,7 @@ export default function VenueListClient({
           value={keyword}
           onChange={(event) => setKeyword(event.target.value)}
           placeholder="Cari nama tempat, lokasi, atau deskripsi..."
-          className="min-h-12 w-full rounded-xl border border-[#dce8e2] bg-white px-4 py-3 text-[#163b32] placeholder:text-[#82918b] focus:border-[#147d64] focus:outline-none focus:ring-2 focus:ring-[#147d64]/20"
+          className="min-h-12 w-full rounded-xl border border-[#c9dcd1] bg-white px-4 py-3 text-base text-[#163b32] placeholder:text-[#4e5f59] focus:border-[#147d64] focus:outline-none focus:ring-2 focus:ring-[#147d64]/20"
         />
 
         <fieldset className="mt-5">
@@ -88,10 +88,10 @@ export default function VenueListClient({
                 type="button"
                 aria-pressed={category === item}
                 onClick={() => setCategory(item)}
-                className={`min-h-10 rounded-full border px-4 py-2 text-sm font-semibold transition ${
+                className={`min-h-11 rounded-full border px-4 py-2 text-sm font-semibold transition ${
                   category === item
                     ? "border-[#147d64] bg-[#147d64] text-white"
-                    : "border-[#dce8e2] bg-white text-[#61736d] hover:border-[#147d64]"
+                    : "border-[#c9dcd1] bg-white text-[#4e5f59] hover:border-[#147d64] hover:text-[#163b32]"
                 }`}
               >
                 {item}

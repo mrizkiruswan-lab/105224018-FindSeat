@@ -15,13 +15,13 @@ async function AuthContent() {
       <div className="flex items-center gap-2">
         <Link
           href="/masuk"
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#147d64] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#0b5b49] active:bg-[#094739]"
         >
           Masuk
         </Link>
         <Link
           href="/daftar"
-          className="rounded-lg border border-[#147d64] px-4 py-2 text-sm font-medium text-[#147d64] hover:bg-[#f1f7f3]"
+          className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#147d64] px-4 py-2 text-sm font-semibold text-[#147d64] transition hover:bg-[#f1f7f3] active:bg-[#e5f4ed]"
         >
           Daftar
         </Link>

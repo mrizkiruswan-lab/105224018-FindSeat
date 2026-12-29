@@ -141,7 +141,7 @@ export default function CheckInStatusControls({
           className="mt-4 rounded-xl border border-red-300 bg-red-50 p-4 text-red-800"
         >
           <p className="text-sm font-bold">
-            QR Code Ditolak — Batas Waktu 1 Jam Terlampaui
+            QR Code Ditolak: Batas Waktu 1 Jam Terlampaui
           </p>
           <p className="mt-1 text-xs leading-5">
             Waktu meninggalkan kursi sudah melewati batas maksimal 1 jam.

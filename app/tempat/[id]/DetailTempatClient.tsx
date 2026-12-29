@@ -4,7 +4,6 @@
 import { useCallback, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import SeatMap from "@/components/SeatMap";
-import StatusBadge from "@/components/StatusBadge";
 import type { SeatStatus } from "@/lib/types";
 
 const CheckInForm = dynamic(() => import("@/components/CheckInForm"), {
@@ -50,11 +49,17 @@ export default function DetailTempatClient({
     [venue.seats, selectedSeatId]
   );
 
-  const availableCount = useMemo(
-    () =>
-      venue.seats.filter((seat) => seat.status === "tersedia").length,
-    [venue.seats]
-  );
+  const seatCounts = useMemo(() => {
+    let available = 0;
+    let occupied = 0;
+    let temporary = 0;
+    for (const seat of venue.seats) {
+      if (seat.status === "tersedia") available += 1;
+      else if (seat.status === "digunakan") occupied += 1;
+      else temporary += 1;
+    }
+    return { available, occupied, temporary };
+  }, [venue.seats]);
 
   const handleSeatSelect = useCallback(
     (seatId: string) => {
@@ -90,28 +95,30 @@ export default function DetailTempatClient({
           </p>
         </section>
 
-        <section className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+        <section className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="rounded-2xl border border-[#dce8e2] bg-white p-6">
             <p className="text-sm text-[#61736d]">Total kursi</p>
-            <p className="mt-2 text-3xl font-bold text-[#163b32]">
+            <p className="mt-2 text-3xl font-bold tabular-nums text-[#163b32]">
               {venue.totalSeats}
             </p>
           </div>
 
           <div className="rounded-2xl border border-[#dce8e2] bg-white p-6">
             <p className="text-sm text-[#61736d]">Kursi tersedia</p>
-            <p className="mt-2 text-3xl font-bold text-[#147d64]">
-              {availableCount}
+            <p className="mt-2 text-3xl font-bold tabular-nums text-[#147d64]">
+              {seatCounts.available}
             </p>
           </div>
 
           <div className="rounded-2xl border border-[#dce8e2] bg-white p-6">
-            <p className="text-sm text-[#61736d]">Contoh status</p>
-            <div className="mt-3">
-              <StatusBadge status="tersedia" />
-            </div>
-            <p className="mt-2 text-sm text-[#61736d]">
-              Status kursi dibaca dari database.
+            <p className="text-sm text-[#61736d]">
+              Digunakan / ditinggalkan
+            </p>
+            <p className="mt-2 text-3xl font-bold tabular-nums text-[#163b32]">
+              {seatCounts.occupied}{" "}
+              <span className="text-base font-medium text-[#61736d]">
+                / {seatCounts.temporary}
+              </span>
             </p>
           </div>
         </section>
@@ -132,23 +139,6 @@ export default function DetailTempatClient({
                 selectedSeatId={selectedSeatId}
                 onSelect={handleSeatSelect}
               />
-            </div>
-
-            <div className="mt-6 flex flex-wrap gap-4 text-sm">
-              <div className="flex items-center gap-2">
-                <span className="h-4 w-4 rounded border border-green-300 bg-green-100" />
-                <span className="text-[#61736d]">Tersedia</span>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className="h-4 w-4 rounded border border-red-300 bg-red-100" />
-                <span className="text-[#61736d]">Digunakan</span>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className="h-4 w-4 rounded border border-amber-300 bg-amber-100" />
-                <span className="text-[#61736d]">Ditinggalkan</span>
-              </div>
             </div>
           </div>
 
