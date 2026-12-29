@@ -97,6 +97,10 @@ model Venue {
   createdAt   DateTime @default(now())
 
   seats Seat[]
+
+  @@index([category, createdAt])
+  @@index([createdAt])
+  @@index([name])
 }
 
 model Seat {
@@ -110,6 +114,7 @@ model Seat {
   checkIns CheckIn[]
 
   @@unique([venueId, number])
+  @@index([venueId, status])
 }
 
 model CheckIn {
@@ -130,6 +135,9 @@ model CheckIn {
   user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([seatId, checkedInAt])
+  @@index([seatId, checkedOutAt])
+  @@index([userId, checkedInAt])
+  @@index([checkedInAt])
   @@index([email])
   @@index([userId])
 }

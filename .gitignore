@@ -60,3 +60,8 @@ next-env.d.ts
 # local TLS private key and certificate
 /nginx/tls/*.key
 /nginx/tls/*.crt
+
+# raw Lighthouse JSON reports (commit summaries & HTML reports only)
+/docs/praktikum/perf/*.json
+/docs/praktikum/perf/raw/
+/docs/praktikum/perf/**/*.report.json

@@ -1,11 +1,23 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import SeatMap from "@/components/SeatMap";
-import CheckInForm from "@/components/CheckInForm";
 import StatusBadge from "@/components/StatusBadge";
 import type { SeatStatus } from "@/lib/types";
+
+const CheckInForm = dynamic(() => import("@/components/CheckInForm"), {
+  ssr: false,
+  loading: () => (
+    <div
+      role="status"
+      className="rounded-2xl border border-[#dce8e2] bg-white p-5 sm:p-6"
+    >
+      <p className="text-sm text-[#61736d]">Memuat formulir check-in…</p>
+    </div>
+  ),
+});
 
 type VenueDetail = {
   id: number;
@@ -37,19 +49,24 @@ export default function DetailTempatClient({
     [venue.seats, selectedSeatId]
   );
 
-  const availableCount = venue.seats.filter(
-    (seat) => seat.status === "tersedia"
-  ).length;
+  const availableCount = useMemo(
+    () =>
+      venue.seats.filter((seat) => seat.status === "tersedia").length,
+    [venue.seats]
+  );
 
-  function handleSeatSelect(seatId: string) {
-    const seat = venue.seats.find((item) => item.id === seatId);
+  const handleSeatSelect = useCallback(
+    (seatId: string) => {
+      const seat = venue.seats.find((item) => item.id === seatId);
 
-    if (!seat || seat.status !== "tersedia") {
-      return;
-    }
+      if (!seat || seat.status !== "tersedia") {
+        return;
+      }
 
-    setSelectedSeatId(seatId);
-  }
+      setSelectedSeatId(seatId);
+    },
+    [venue.seats]
+  );
 
   return (
     <main className="min-h-screen bg-[#f5faf7] px-4 py-8 sm:px-6 lg:px-8">

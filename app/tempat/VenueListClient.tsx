@@ -1,8 +1,7 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
-import type { ReactNode } from "react";
+import { useCallback, useDeferredValue, useMemo, useState } from "react";
 import VenueCard from "@/components/VenueCard";
 
 export type VenueListItem = {
@@ -19,25 +18,28 @@ export type VenueListItem = {
 export default function VenueListClient({
   venues,
   waktuDiambil,
-  children,
 }: {
   venues: VenueListItem[];
   waktuDiambil: string;
-  children: ReactNode;
 }) {
   const [keyword, setKeyword] = useState("");
   const [category, setCategory] = useState("Semua");
+  const deferredKeyword = useDeferredValue(keyword);
 
-  const categories = [
-    "Semua",
-    ...Array.from(new Set(venues.map((venue) => venue.category))),
-  ];
+  const categories = useMemo(
+    () => [
+      "Semua",
+      ...Array.from(new Set(venues.map((venue) => venue.category))),
+    ],
+    [venues],
+  );
 
   const filteredVenues = useMemo(() => {
-    const query = keyword.trim().toLowerCase();
+    const query = deferredKeyword.trim().toLowerCase();
 
     return venues.filter((venue) => {
       const matchesKeyword =
+        !query ||
         venue.name.toLowerCase().includes(query) ||
         venue.location.toLowerCase().includes(query) ||
         venue.description.toLowerCase().includes(query);
@@ -47,30 +49,18 @@ export default function VenueListClient({
 
       return matchesKeyword && matchesCategory;
     });
-  }, [keyword, category, venues]);
+  }, [deferredKeyword, category, venues]);
+
+  const handleReset = useCallback(() => {
+    setKeyword("");
+    setCategory("Semua");
+  }, []);
 
   return (
-    <section className="mx-auto min-h-[70vh] max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="max-w-3xl">
-        <p className="text-sm font-bold uppercase tracking-widest text-[#147d64]">
-          Jelajahi fasilitas
-        </p>
-
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-[#163b32] sm:text-4xl">
-          Cari tempat duduk
-        </h1>
-
-        <p className="mt-4 leading-7 text-[#61736d]">
-          Temukan perpustakaan, ruang belajar, atau coworking space dan
-          periksa ketersediaan kursinya.
-        </p>
-
-        <p className="mt-2 text-sm text-[#61736d]">
-          Data diambil pukul {waktuDiambil} WIB
-        </p>
-
-        {children}
-      </div>
+    <>
+      <p className="mt-2 text-sm text-[#61736d]">
+        Data diambil pukul {waktuDiambil} WIB
+      </p>
 
       <div className="mt-8 rounded-2xl border border-[#dce8e2] bg-[#f1f7f3] p-5 sm:p-6">
         <label htmlFor="venue-search" className="sr-only">
@@ -139,16 +129,13 @@ export default function VenueListClient({
 
           <button
             type="button"
-            onClick={() => {
-              setKeyword("");
-              setCategory("Semua");
-            }}
+            onClick={handleReset}
             className="mt-5 min-h-11 rounded-xl bg-[#147d64] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0b5b49]"
           >
             Reset pencarian
           </button>
         </div>
       )}
-    </section>
+    </>
   );
 }
